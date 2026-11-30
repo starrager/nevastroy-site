@@ -1,56 +1,56 @@
 <template>
     <div class="ai-chat-wrapper">
-        <button v-if="!isOpen" @click="isOpen = true" class="chat-toggle">💬</button>
+        <button v-if="!isOpen" @click="isOpen=true" class="chat-toggle">💬</button>
 
         <div v-if="isOpen" class="chat-window">
             <div class="chat-header">
                 <span>ИИ-консультант</span>
-                <button @click="isOpen = false" class="close-btn">×</button>
+                <button @click="isOpen=false" class="close-btn">×</button>
             </div>
             
             <div class="chat-messages">
-                <div v-for="(msg, index) in messages" :key="index" :class="['message', msg.role]">
-                    {{ msg.content }}
+                <div v-for="(msg,index) in messages":key="index":class="['message',msg.role]">
+                    {{msg.content}}
                 </div>
                 <div v-if="isLoading" class="message assistant loading">Печатает...</div>
             </div>
 
             <form @submit.prevent="sendMessage" class="chat-input-area">
-                <input v-model="userInput" type="text" placeholder="Задайте вопрос..." :disabled="isLoading" />
-                <button type="submit" :disabled="isLoading || !userInput.trim()">➤</button>
+                <input v-model="userInput" type="text" placeholder="Задайте вопрос...":disabled="isLoading" />
+                <button type="submit":disabled="isLoading||!userInput.trim()">➤</button>
             </form>
         </div>
     </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import {ref} from 'vue'
 import axios from 'axios'
 
-const isOpen = ref(false)
-const isLoading = ref(false)
-const userInput = ref('')
-const messages = ref<{ role: string, content: string }[]>([])
+const isOpen=ref(false)
+const isLoading=ref(false)
+const userInput=ref('')
+const messages=ref<{role:string,content:string}[]>([])
 
-const sendMessage = async () => {
-    if (!userInput.value.trim() || isLoading.value) return
+const sendMessage=async()=>{
+    if(!userInput.value.trim()||isLoading.value)return
 
-    const userMsg = userInput.value
-    userInput.value = ''
+    const userMsg=userInput.value
+    userInput.value=''
     
-    messages.value.push({ role: 'user', content: userMsg })
-    isLoading.value = true
+    messages.value.push({role:'user',content:userMsg})
+    isLoading.value=true
 
-    try {
-        const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/chat`, {
-            message: userMsg
+    try{
+        const response=await axios.post(`${import.meta.env.VITE_API_URL}/api/chat`,{
+            message:userMsg
         })
-        messages.value.push({ role: 'assistant', content: response.data.reply })
-    } catch (error) {
-        messages.value.push({ role: 'assistant', content: 'Ошибка соединения с ИИ.' })
+        messages.value.push({role:'assistant',content:response.data.reply})
+    }catch(error){
+        messages.value.push({role:'assistant',content:'Ошибка соединения с ИИ.'})
         console.error(error)
-    } finally {
-        isLoading.value = false
+    }finally{
+        isLoading.value=false
     }
 }
 </script>
@@ -59,14 +59,14 @@ const sendMessage = async () => {
 .ai-chat-wrapper{
     position:fixed;
     bottom:30px;
-    left:30px;
+    right:30px;
     z-index:9999;
 }
 .chat-toggle{
     width:60px;
     height:60px;
     border-radius:50%;
-    background:#ed3434;
+    background:#f71414;
     color:white;
     font-size:28px;
     border:none;
