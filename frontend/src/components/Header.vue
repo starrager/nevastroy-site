@@ -4,7 +4,7 @@
             <span>Качество, которому доверяют!</span>
             <div class="topbar-right">
                 <span>Республика Татарстан</span>
-                <a href="mailto:info@example.by">info@example.by</a>
+                <a href="mailto:nevastroy.by@gmail.com">nevastroy.by@gmail.com</a>
             </div>
         </div>
     </div>

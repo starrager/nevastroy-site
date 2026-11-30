@@ -25,7 +25,7 @@
                 <div class="footer-column">
                     <span class="footer-heading">КОНТАКТЫ</span>
                     <a href="tel:+79999999999">+7 999 999-99-99</a>
-                    <a href="mailto:info@example.by">info@example.by</a>
+                    <a href="mailto:nevastroy.by@gmail.com">nevastroy.by@gmail.com</a>
                     <span>Казань, Татарстан</span>
                 </div>
                 <div class="footer-column footer-contact">
