@@ -10,7 +10,8 @@
             
             <div class="chat-messages">
                 <div v-for="(msg,index) in messages":key="index":class="['message',msg.role]">
-                    {{msg.content}}
+                    {{msg.content}}<br>
+                    <a href="/contacts" v-if="msg.role==='assistant'&&Isbtn&&index===messages.length-1" class="chat-action-btn">Оставить заявку</a>
                 </div>
                 <div v-if="isLoading" class="message assistant loading">Печатает...</div>
             </div>
@@ -31,12 +32,16 @@ const isOpen=ref(false)
 const isLoading=ref(false)
 const userInput=ref('')
 const messages=ref<{role:string,content:string}[]>([])
+const Isbtn=ref(false)
+const list=ref(['заявка','записаться','договориться','позвонить','написать'])
 
 const sendMessage=async()=>{
     if(!userInput.value.trim()||isLoading.value)return
 
     const userMsg=userInput.value
+    Isbtn.value=false
     userInput.value=''
+    Isbtn.value=list.value.some((word:string)=>userMsg.toLowerCase().includes(word))
     
     messages.value.push({role:'user',content:userMsg})
     isLoading.value=true
@@ -56,6 +61,27 @@ const sendMessage=async()=>{
 </script>
 
 <style scoped>
+.chat-action-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    margin-top:12px;
+    padding:10px 18px;
+    background:#ed3434;
+    color:#fff;
+    font-size:14px;
+    font-weight:700;
+    text-decoration:none;
+    border-radius:6px;
+    transition:background 0.2s,transform 0.2s;
+}
+.chat-action-btn:hover{
+    background:#d92f2f;
+    transform:translateY(-1px);
+}
+.chat-action-btn span{
+    font-size:16px;
+}
 .ai-chat-wrapper{
     position:fixed;
     bottom:30px;

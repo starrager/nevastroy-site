@@ -1,5 +1,7 @@
 import {Request,Response} from 'express'
+import { PrismaClient } from '@prisma/client'
 
+const prisma=new PrismaClient()
 const SYSTEM_PROMPT=`
 Ты — вежливый ИИ-консультант строительной компании "НЕВАСТРОЙ" из Казани.
 Твоя задача — отвечать на вопросы клиентов о компании, услугах и ценах.
@@ -89,6 +91,9 @@ export const chatWithAI=async(req:Request,res:Response)=>{
         }
 
         const reply=data.choices[0].message.content
+
+        const history=await prisma.chatLog.create({data:{question:message,answer:reply}})
+
         res.json({reply})
     }catch(error){
         console.error(error)
