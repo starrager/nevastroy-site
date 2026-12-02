@@ -16,12 +16,13 @@
 					<div class="page-heading">
 						<span>ИСТОРИЯ ЗАЯВОК</span>
 						<span>ВСЕГО: {{ requests.length }}</span>
+                        <button @click="showLogs()" class="btn">Logs</button>
                         <button class="btn" @click="showallrequests()">
                             {{showflag?'Активные':'Архив'}}
                         </button>
 					</div>
 
-					<div class="admin-grid">
+					<div class="admin-grid" v-if="!requestsOrLogs">
 						<article v-for="(req,index) in requests":key="req.id" class="admin-card">
 							<div class="admin-card-header">
 								<span class="req-id"># {{ index+1 }}</span>
@@ -42,6 +43,21 @@
 							Заявок пока нет.
 						</div>
 					</div>
+
+                    <div class="show-logs" v-if="requestsOrLogs">
+                        <article v-for="(log,index) in logs":key="log.id" class="admin-card">
+							<div class="admin-card-header">
+								<span class="req-id"># {{ index+1 }}</span>
+								<span class="req-date">{{ new Date(log.createdAt).toLocaleDateString('ru-RU') }}</span>
+							</div>
+							<div class="admin-card-body">
+								<div class="req-contacts">
+									<p>{{ log.question }}</p>
+                                    <p>{{ log.answer }}</p>
+								</div>
+							</div>
+						</article>
+                    </div>
 				</div>
 			</section>
 		</main>
@@ -52,10 +68,14 @@
 import {ref,onMounted} from 'vue'
 import axios from 'axios'
 import {useRouter} from 'vue-router'
+import {useToast} from 'vue-toastification'
 
 const router=useRouter()
 const requests=ref<any[]>([])
+const logs=ref<any[]>([])
 const showflag=ref(true)
+const toast=useToast()
+const requestsOrLogs=ref(false)
 
 const logout=()=>{
     localStorage.removeItem('token')
@@ -93,6 +113,7 @@ const changestatus=async(id:number)=>{
     try{
         const response=await axios.put(`${import.meta.env.VITE_API_URL}/login/api/change/${id}`,{status:'archived'},{headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}})
         getrequests()
+        toast.info('Статус изменен.')
     }catch(error){
         console.error(error)
     }
@@ -102,7 +123,17 @@ const deletefrombd=async(id:number)=>{
     try{
         const response=await axios.delete(`${import.meta.env.VITE_API_URL}/login/api/deletefrombd/${id}`,{headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}})
         getrequests()
-        console.log('success deleted')
+        toast.info('Заявка удалена.')
+    }catch(error){
+        console.error(error)
+    }
+}
+
+const showLogs=async()=>{
+    try{
+        requestsOrLogs.value=!requestsOrLogs.value
+        const response=await axios.get(`${import.meta.env.VITE_API_URL}/api/logs`)
+        logs.value=response.data
     }catch(error){
         console.error(error)
     }
@@ -110,7 +141,6 @@ const deletefrombd=async(id:number)=>{
 
 onMounted(()=>{
     getrequests()
-    localStorage.removeItem('token')
 })
 </script>
 
