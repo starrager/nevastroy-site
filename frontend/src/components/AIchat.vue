@@ -3,12 +3,14 @@
         <button v-if="!isOpen" @click="isOpen=true" class="chat-toggle">💬</button>
 
         <div v-if="isOpen" class="chat-window">
+            <div class="resize-handle" @mousedown="startResize"></div>
             <div class="chat-header">
+                <span class="online-dot"></span>
                 <span>ИИ-консультант</span>
                 <button @click="isOpen=false" class="close-btn">×</button>
             </div>
             
-            <div class="chat-messages">
+            <div class="chat-messages" ref="chatContainer">
                 <div v-for="(msg,index) in messages":key="index":class="['message',msg.role]">
                     {{msg.content}}<br>
                     <a href="/contacts" v-if="msg.role==='assistant'&&Isbtn&&index===messages.length-1" class="chat-action-btn">Оставить заявку</a>
@@ -25,7 +27,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import {ref,onMounted,nextTick} from 'vue'
 import axios from 'axios'
 
 const isOpen=ref(false)
@@ -34,6 +36,65 @@ const userInput=ref('')
 const messages=ref<{role:string,content:string}[]>([])
 const Isbtn=ref(false)
 const list=ref(['заявка','записаться','договориться','позвонить','написать'])
+const chatContainer=ref<HTMLElement|null>(null)
+
+const startResize=(e:MouseEvent)=>{
+    e.preventDefault()
+
+    const startX=e.clientX
+    const startY=e.clientY
+    const win=document.querySelector('.chat-window')as HTMLElement
+    const startHeight=win.offsetHeight
+    const startWidth=win.offsetWidth
+
+    const onMouseMove=(mouseEvent:MouseEvent)=>{
+        const deltaX=startX-mouseEvent.clientX
+        const deltaY=startY-mouseEvent.clientY
+
+        win.style.width=`${startWidth+deltaX}px`
+        win.style.height=`${startHeight+deltaY}px`
+    }
+
+    const onMouseUp=()=>{
+        document.removeEventListener('mousemove',onMouseMove)
+        document.removeEventListener('mouseup',onMouseUp)
+    }
+
+    document.addEventListener('mousemove',onMouseMove)
+    document.addEventListener('mouseup',onMouseUp)
+}
+
+const scrollToBottom=async()=>{
+    await nextTick()
+    if(chatContainer.value)chatContainer.value.scrollTop=chatContainer.value.scrollHeight
+}
+
+const saveHistory=()=>{
+    localStorage.setItem('chat-history',JSON.stringify(messages.value))
+}
+
+const typeWriter=(text:string,index:number)=>{
+    try{
+        let i=0
+
+        if(!messages.value[index])return
+
+        messages.value[index].content=''
+        const timer=setInterval(()=>{
+            if(!messages.value[index])return clearInterval(timer)
+            if(i<text.length){
+                messages.value[index].content+=text.charAt(i)
+                i++
+                scrollToBottom()
+            }else{
+                clearInterval(timer)
+                saveHistory()
+            }
+        },25)
+    }catch(error){
+        console.error(error)
+    }
+}
 
 const sendMessage=async()=>{
     if(!userInput.value.trim()||isLoading.value)return
@@ -44,13 +105,22 @@ const sendMessage=async()=>{
     Isbtn.value=list.value.some((word:string)=>userMsg.toLowerCase().includes(word))
     
     messages.value.push({role:'user',content:userMsg})
+    scrollToBottom()
+    saveHistory()
     isLoading.value=true
 
     try{
         const response=await axios.post(`${import.meta.env.VITE_API_URL}/api/chat`,{
             message:userMsg
         })
-        messages.value.push({role:'assistant',content:response.data.reply})
+
+        const replyText=response.data.reply
+
+        messages.value.push({role:'assistant',content:''})
+        const msgIndex=messages.value.length-1
+
+        isLoading.value=false
+        typeWriter(replyText,msgIndex)
     }catch(error){
         messages.value.push({role:'assistant',content:'Ошибка соединения с ИИ.'})
         console.error(error)
@@ -58,9 +128,20 @@ const sendMessage=async()=>{
         isLoading.value=false
     }
 }
+
+onMounted(()=>{
+    const saved=localStorage.getItem('chat-history')
+    if(saved)messages.value=JSON.parse(saved)
+})
 </script>
 
 <style scoped>
+.online-dot{
+    width:8px;
+    height:8px;
+    background:rgb(7, 175, 7);
+    border-radius:50%
+}
 .chat-action-btn{
     display:inline-flex;
     align-items:center;
@@ -113,6 +194,20 @@ const sendMessage=async()=>{
     box-shadow:0 10px 30px rgba(0,0,0,0.15);
     overflow:hidden;
     margin-bottom:20px;
+    resize:none;
+    position:fixed;
+    bottom:30px;
+    right:30px;
+}
+.resize-handle{
+    position:absolute;
+    top:-5px;
+    left:-5px;
+    width:35px;
+    height:35px;
+    cursor:nwse-resize;
+    background:rgba(0,0,0,0.1);
+    border-radius:50%;
 }
 .chat-header{
     background:#252c2e;
