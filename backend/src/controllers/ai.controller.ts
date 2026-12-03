@@ -32,7 +32,6 @@ const SYSTEM_PROMPT=`
 Если пользователь просит позвать человека ты должен отписать ему почту, телефон - телефон +795 (76) 968-57-25, email nevastroy.by@gmail.com. Также дать телеграмм: @adminnevastroy
 `
 
-
 const getGigaChatToken=async():Promise<string>=>{
     try{
         const credentials=process.env.GIGACHAT_AUTH_KEY
@@ -56,6 +55,27 @@ const getGigaChatToken=async():Promise<string>=>{
     }catch(error){
         console.error(error)
         throw error
+    }
+}
+
+export const sendTelegramMessage=async(text:string)=>{
+    const token=process.env.TELEGRAM_TOKEN
+    const chatId=process.env.TELEGRAM_CHAT_ID
+    
+    if(!token||!chatId){
+        console.warn('тг токен или чат id не заданы')
+        return
+    }
+
+    try{
+        await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({chat_id:chatId,text})
+        })
+
+    }catch(error){
+        console.error(error)
     }
 }
 
@@ -93,6 +113,13 @@ export const chatWithAI=async(req:Request,res:Response)=>{
         }
 
         const reply=data.choices[0].message.content
+
+        const keywords=['менеджер','человек','человека','позвонить','связаться','не знаю','позови','позовите']
+        const needHelp=keywords.some(word=>
+            message.toLowerCase().includes(word)||reply.toLowerCase().includes(word)
+        )
+
+        if(needHelp)await sendTelegramMessage(`Клиент просит менеджера!\n\nВопрос: ${message}\nОтвет ИИ: ${reply}`)
 
         const history=await prisma.chatLog.create({data:{question:message,answer:reply}})
 

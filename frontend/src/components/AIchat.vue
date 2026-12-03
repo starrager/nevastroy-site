@@ -8,6 +8,7 @@
                 <span class="online-dot"></span>
                 <span>ИИ-консультант</span>
                 <button @click="isOpen=false" class="close-btn">×</button>
+                <button @click="clearChat" class="clear-btn">Удалить чат</button>
             </div>
             
             <div class="chat-messages" ref="chatContainer">
@@ -29,6 +30,7 @@
 <script setup lang="ts">
 import {ref,onMounted,nextTick} from 'vue'
 import axios from 'axios'
+import { isVariableDeclaration } from 'typescript'
 
 const isOpen=ref(false)
 const isLoading=ref(false)
@@ -129,6 +131,12 @@ const sendMessage=async()=>{
     }
 }
 
+const clearChat=()=>{
+    messages.value=[]
+    localStorage.removeItem('chat-history')
+    Isbtn.value=false
+}
+
 onMounted(()=>{
     const saved=localStorage.getItem('chat-history')
     if(saved)messages.value=JSON.parse(saved)
@@ -136,6 +144,19 @@ onMounted(()=>{
 </script>
 
 <style scoped>
+.clear-btn{
+    background:transparent;
+    border:none;
+    font-size:14px;
+    cursor:pointer;
+    opacity:0.7;
+    transition:opacity 0.2s,transform 0.2s;
+    padding:0;
+}
+.clear-btn:hover{
+    opacity:1;
+    transform:scale(1.07);
+}
 .online-dot{
     width:8px;
     height:8px;
