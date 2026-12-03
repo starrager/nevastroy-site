@@ -97,7 +97,7 @@ export const changestatus=async(req:Request,res:Response)=>{
 export const getLogsToAdminPanel=async(req:Request,res:Response)=>{
     try{
         const logs=await prisma.chatLog.findMany()
-        return res.json({logs})
+        return res.json(logs)
     }catch(error){
         console.error(error)
         return res.status(501).json({error:'Ошибка получения логов'})

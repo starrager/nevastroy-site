@@ -16,7 +16,7 @@
 					<div class="page-heading">
 						<span>ИСТОРИЯ ЗАЯВОК</span>
 						<span>ВСЕГО: {{ requests.length }}</span>
-                        <button @click="showLogs()" class="btn">Logs</button>
+                        <button @click="showLogs()" class="btn-logs">Logs</button>
                         <button class="btn" @click="showallrequests()">
                             {{showflag?'Активные':'Архив'}}
                         </button>
@@ -45,15 +45,15 @@
 					</div>
 
                     <div class="show-logs" v-if="requestsOrLogs">
-                        <article v-for="(log,index) in logs":key="log.id" class="admin-card">
+                        <article v-for="(log,index) in logs":key="log.id" class="admin-card-logs">
 							<div class="admin-card-header">
 								<span class="req-id"># {{ index+1 }}</span>
 								<span class="req-date">{{ new Date(log.createdAt).toLocaleDateString('ru-RU') }}</span>
 							</div>
 							<div class="admin-card-body">
 								<div class="req-contacts">
-									<p>{{ log.question }}</p>
-                                    <p>{{ log.answer }}</p>
+									<h4>Запрос юзера:</h4> <p>{{ log.question }}</p>
+                                    <h4>Ответ ии:</h4> <p>{{ log.answer }}</p>
 								</div>
 							</div>
 						</article>
@@ -132,7 +132,9 @@ const deletefrombd=async(id:number)=>{
 const showLogs=async()=>{
     try{
         requestsOrLogs.value=!requestsOrLogs.value
-        const response=await axios.get(`${import.meta.env.VITE_API_URL}/api/logs`)
+        const response=await axios.get(`${import.meta.env.VITE_API_URL}/api/logs`,
+            {headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}}
+        )
         logs.value=response.data
     }catch(error){
         console.error(error)
@@ -183,6 +185,15 @@ onMounted(()=>{
     padding:12px 24px;
     border:1px solid black;
 }
+.btn-logs{
+    color:black;
+    font-family:inherit;
+    font-size:14px;
+    cursor:pointer;
+    padding:12px 24px;
+    border:1px solid black;
+    margin-left:700px;
+}
 .logout-btn{
     padding:12px 24px;
     background:transparent;
@@ -212,6 +223,12 @@ onMounted(()=>{
     font-weight:700;
     letter-spacing:.12em;
 }
+.show-logs{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:24px;
+    margin-top:30px;
+}
 .admin-grid{
     display:grid;
     grid-template-columns:repeat(2,1fr);
@@ -219,6 +236,14 @@ onMounted(()=>{
     margin-top:30px;
 }
 .admin-card{
+    background:#fff;
+    border:1px solid #dedfd9;
+    padding:24px;
+    display:flex;
+    gap:30px;
+    flex-direction:column;
+}
+.admin-card-logs{
     background:#fff;
     border:1px solid #dedfd9;
     padding:24px;
@@ -231,12 +256,12 @@ onMounted(()=>{
     font-size:12px;
     color:#777a73;
     font-weight:700;
-    margin-bottom:15px;
+    margin-bottom:5px;
 }
 .req-id{
     color:#ed3434;
 }
-.admin-card-body h3{
+.admin-card-body{
     margin:0 0 10px;
     font-size:20px;
     font-weight:500;
@@ -265,7 +290,7 @@ onMounted(()=>{
 }
 .admin-card-footer{
     display:flex;
-    gap:10px;
+    gap:20px;
     margin-top:auto;
 }
 .action-btn{
