@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import rateLimit from 'express-rate-limit';
+import fs from 'fs'
+import path from 'path'
 
 dotenv.config();
 
@@ -13,6 +15,13 @@ const chatLimiter=rateLimit({
     message:{error:'Слишком много запросов. Подождите минуту.'}
 })
 process.env.NODE_TLS_REJECT_UNAUTHORIZED='0'
+
+const logsDir=path.join(process.cwd(),'logs')
+if(fs.existsSync(logsDir)){
+    fs.readdirSync(logsDir).forEach((file)=>{
+        fs.unlinkSync(path.join(logsDir,file))
+    })
+}
 
 app.use(cors());
 app.use(express.json());

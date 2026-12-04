@@ -2,7 +2,7 @@
     <div class="ai-chat-wrapper">
         <button v-if="!isOpen" @click="isOpen=true" class="chat-toggle">💬</button>
 
-        <Transition name="chay-anim">
+        <Transition name="chat-anim">
             <div v-if="isOpen" class="chat-window">
                 <div class="resize-handle" @mousedown="startResize"></div>
                 <div class="chat-header">

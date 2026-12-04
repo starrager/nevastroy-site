@@ -50,7 +50,7 @@ export const addtodatabase=async(req:Request,res:Response)=>{
         res.status(201).json(bd)
     }catch(error){
         logger.error(error)
-        res.status(500).json({error:error})
+        res.status(500).json({error:'Ошибка добавления заявки в базу данных'})
     }
 }
 
@@ -69,7 +69,7 @@ export const getfromdatabase=async(req:Request,res:Response)=>{
         
     }catch(error){
         logger.error(error)
-        res.status(500).json({error:error})
+        res.status(500).json({error:'Ошибка получения запросов из базы данных'})
     }
 }
 
@@ -91,7 +91,7 @@ export const changestatus=async(req:Request,res:Response)=>{
         return res.json(response)
     }catch(error){
         logger.error(error)
-        res.status(501).json({error:'ошибка изменения статуса'})
+        res.status(501).json({error:'Ошибка изменения статуса'})
     }
 }
 
@@ -101,6 +101,6 @@ export const getLogsToAdminPanel=async(req:Request,res:Response)=>{
         return res.json(logs)
     }catch(error){
         logger.error(error)
-        return res.status(501).json({error:'Ошибка получения логов'})
+        return res.status(501).json({error:'Ошибка получения логов для админ панели'})
     }
 }
