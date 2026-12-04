@@ -1,0 +1,26 @@
+{
+  "name": "website-for-construction",
+  "version": "1.0.0",
+  "description": "НЕВАСТРОЙ - строительство и реализация объектов в Казани и Республике Татарстан. Комплексный подход от идеи до воплощения. Проектирование, коммерческая недвижимость, промышленное строительство и реконструкция.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "dev:back": "npm run dev --prefix backend",
+    "dev:front": "npm run dev --prefix frontend"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/starrager/nevastroy-site.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/starrager/nevastroy-site/issues"
+  },
+  "homepage": "https://github.com/starrager/nevastroy-site#readme",
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

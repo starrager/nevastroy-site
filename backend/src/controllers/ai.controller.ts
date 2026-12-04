@@ -1,5 +1,6 @@
 import {Request,Response} from 'express'
-import { PrismaClient } from '@prisma/client'
+import {PrismaClient} from '@prisma/client'
+import {logger} from '../utils/logger'
 
 const prisma=new PrismaClient()
 const SYSTEM_PROMPT=`
@@ -53,7 +54,7 @@ const getGigaChatToken=async():Promise<string>=>{
 
         return data.access_token
     }catch(error){
-        console.error(error)
+        logger.error(error)
         throw error
     }
 }
@@ -63,7 +64,6 @@ export const sendTelegramMessage=async(text:string)=>{
     const chatId=process.env.TELEGRAM_CHAT_ID
     
     if(!token||!chatId){
-        console.warn('тг токен или чат id не заданы')
         return
     }
 
@@ -75,7 +75,7 @@ export const sendTelegramMessage=async(text:string)=>{
         })
 
     }catch(error){
-        console.error(error)
+        logger.error(error)
     }
 }
 
@@ -108,7 +108,7 @@ export const chatWithAI=async(req:Request,res:Response)=>{
         const data=await response.json()
 
         if(!response.ok){
-            console.error('GIGACHAT error:', data)
+            logger.error('GIGACHAT error:', data)
             return res.status(500).json({error:'Ошибка нейросети'})
         }
 
@@ -125,7 +125,7 @@ export const chatWithAI=async(req:Request,res:Response)=>{
 
         res.json({reply})
     }catch(error){
-        console.error(error)
+        logger.error(error)
         return res.status(501).json({error:'Ошибка AI'})
     }
 }

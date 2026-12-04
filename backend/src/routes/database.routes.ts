@@ -7,7 +7,7 @@ const router=Router()
 
 router.post('/add',addtodatabase)
 router.put('/change/:id',middleware,changestatus)
-router.get('/requests',getfromdatabase)
+router.get('/requests',middleware,getfromdatabase)
 router.delete('/deletefrombd/:id',middleware,deletefromdatabase)
 router.post('/chat',chatWithAI)
 router.get('/logs',middleware,getLogsToAdminPanel)

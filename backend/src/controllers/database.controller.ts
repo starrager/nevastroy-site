@@ -1,5 +1,6 @@
-import { PrismaClient } from '@prisma/client'
+import {PrismaClient} from '@prisma/client'
 import {Request,Response} from 'express'
+import {logger} from '../utils/logger'
 
 const prisma=new PrismaClient()
 const token=process.env.TELEGRAM_TOKEN
@@ -38,17 +39,17 @@ export const addtodatabase=async(req:Request,res:Response)=>{
                 const tgData=await tgResponse.json()
         
                 if (!tgResponse.ok||!tgData.ok){
-                    console.error('Telegram не отправил сообщение:',tgData)
+                    logger.error('Telegram не отправил сообщение:',tgData)
                 }
         
             }catch(error){
-                console.error('Ошибка отправки в Telegram:',error)
+                logger.error('Ошибка отправки в Telegram:',error)
             }
         }
 
         res.status(201).json(bd)
     }catch(error){
-        console.error(error)
+        logger.error(error)
         res.status(500).json({error:error})
     }
 }
@@ -67,7 +68,7 @@ export const getfromdatabase=async(req:Request,res:Response)=>{
         }
         
     }catch(error){
-        console.error(error)
+        logger.error(error)
         res.status(500).json({error:error})
     }
 }
@@ -77,7 +78,7 @@ export const deletefromdatabase=async(req:Request,res:Response)=>{
         const id=Number(req.params.id)
         const del=await prisma.request.delete({where:{id}})
     }catch(error){
-        console.error(error)
+        logger.error(error)
         res.status(501).json({error:'Ошибка удаления из базы данных'})
     }
 }
@@ -89,8 +90,8 @@ export const changestatus=async(req:Request,res:Response)=>{
         
         return res.json(response)
     }catch(error){
-        console.error(error)
-        res.status(501).json({errpr:'ошибка изменения статуса'})
+        logger.error(error)
+        res.status(501).json({error:'ошибка изменения статуса'})
     }
 }
 
@@ -99,7 +100,7 @@ export const getLogsToAdminPanel=async(req:Request,res:Response)=>{
         const logs=await prisma.chatLog.findMany()
         return res.json(logs)
     }catch(error){
-        console.error(error)
+        logger.error(error)
         return res.status(501).json({error:'Ошибка получения логов'})
     }
 }

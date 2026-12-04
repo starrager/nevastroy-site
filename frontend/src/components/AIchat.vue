@@ -2,35 +2,38 @@
     <div class="ai-chat-wrapper">
         <button v-if="!isOpen" @click="isOpen=true" class="chat-toggle">💬</button>
 
-        <div v-if="isOpen" class="chat-window">
-            <div class="resize-handle" @mousedown="startResize"></div>
-            <div class="chat-header">
-                <span class="online-dot"></span>
-                <span>ИИ-консультант</span>
-                <button @click="isOpen=false" class="close-btn">×</button>
-                <button @click="clearChat" class="clear-btn">Удалить чат</button>
-            </div>
-            
-            <div class="chat-messages" ref="chatContainer">
-                <div v-for="(msg,index) in messages":key="index":class="['message',msg.role]">
-                    {{msg.content}}<br>
-                    <a href="/contacts" v-if="msg.role==='assistant'&&Isbtn&&index===messages.length-1" class="chat-action-btn">Оставить заявку</a>
+        <Transition name="chay-anim">
+            <div v-if="isOpen" class="chat-window">
+                <div class="resize-handle" @mousedown="startResize"></div>
+                <div class="chat-header">
+                    <span class="online-dot"></span>
+                    <span>ИИ-консультант</span>
+                    <button @click="isOpen=false" class="close-btn">×</button>
+                    <button @click="clearChat" class="clear-btn">Удалить чат</button>
                 </div>
-                <div v-if="isLoading" class="message assistant loading">Печатает...</div>
-            </div>
 
-            <form @submit.prevent="sendMessage" class="chat-input-area">
-                <input v-model="userInput" type="text" placeholder="Задайте вопрос...":disabled="isLoading" />
-                <button type="submit":disabled="isLoading||!userInput.trim()">➤</button>
-            </form>
-        </div>
+                <div class="chat-messages" ref="chatContainer">
+                    <div v-for="(msg,index) in messages":key="index":class="['message',msg.role]">
+                        {{msg.content}}<br>
+                        <a href="/contacts" v-if="msg.role==='assistant'&&Isbtn&&index===messages.length-1" class="chat-action-btn">Оставить заявку</a>
+                    </div>
+                    <div v-if="isLoading" class="message assistant loading">Печатает...</div>
+                </div>
+
+                <form @submit.prevent="sendMessage" class="chat-input-area">
+                    <input v-model="userInput" type="text" placeholder="Задайте вопрос...":disabled="isLoading" />
+                    <button type="submit":disabled="isLoading||!userInput.trim()">➤</button>
+                </form>
+            </div>
+        </Transition>
     </div>
 </template>
 
 <script setup lang="ts">
 import {ref,onMounted,nextTick} from 'vue'
 import axios from 'axios'
-import { isVariableDeclaration } from 'typescript'
+import {isVariableDeclaration} from 'typescript'
+import {useToast} from 'vue-toastification'
 
 const isOpen=ref(false)
 const isLoading=ref(false)
@@ -39,6 +42,7 @@ const messages=ref<{role:string,content:string}[]>([])
 const Isbtn=ref(false)
 const list=ref(['заявка','записаться','договориться','позвонить','написать'])
 const chatContainer=ref<HTMLElement|null>(null)
+const toast=useToast()
 
 const startResize=(e:MouseEvent)=>{
     e.preventDefault()
@@ -144,6 +148,15 @@ onMounted(()=>{
 </script>
 
 <style scoped>
+.chat-anim-enter-active,
+.chat-anim-leave-active{
+    transition:all 0.3s ease;
+}
+.chat-anim-enter-from,
+.chat-anim-leave-to{
+    opacity:0;
+    transform:translateY(20px) scale(0.95);
+}
 .clear-btn{
     background:transparent;
     border:none;

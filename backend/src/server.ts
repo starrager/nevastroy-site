@@ -19,10 +19,12 @@ app.use(express.json());
 
 import requestRoutes from './routes/database.routes'
 import requestLogin from './routes/login.routes'
+import {logger} from './utils/logger'
+
 app.use('/api',requestRoutes)
 app.use('/login',requestLogin)
 app.use('/chat',chatLimiter)
 
 app.listen(PORT,()=>{
-    console.log(`Server running on http://localhost:${PORT}`);
+    logger.info(`Server running on http://localhost:${PORT}`);
 });

@@ -132,7 +132,7 @@ const deletefrombd=async(id:number)=>{
 const showLogs=async()=>{
     try{
         requestsOrLogs.value=!requestsOrLogs.value
-        const response=await axios.get(`${import.meta.env.VITE_API_URL}/api/logs`,
+        const response=await axios.get(`${import.meta.env.VITE_API_URL}/api/logs?t=${Date.now()}`,
             {headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}}
         )
         logs.value=response.data

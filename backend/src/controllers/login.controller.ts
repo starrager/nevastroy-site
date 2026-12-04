@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client'
 import {Request,Response} from 'express'
 import jwt from 'jsonwebtoken'
+import {logger} from '../utils/logger'
 
 const prisma=new PrismaClient()
 const SECRET_KEY=process.env.SECRET_KEY||'ur-secret-key'
@@ -28,7 +29,7 @@ export const login=async(req:Request,res:Response)=>{
         
         return res.json({token})
     }catch(error){
-        console.log(error)
+        logger.error(error)
         res.status(501).json({error:error})
     }
 }
