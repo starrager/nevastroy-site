@@ -4,6 +4,8 @@ import dotenv from 'dotenv';
 import rateLimit from 'express-rate-limit';
 import fs from 'fs'
 import path from 'path'
+import swaggerUi from 'swagger-ui-express'
+import {swaggerSpec} from './swagger'
 
 dotenv.config();
 
@@ -25,6 +27,7 @@ if(fs.existsSync(logsDir)){
 
 app.use(cors());
 app.use(express.json());
+app.use('/api-docs',swaggerUi.serve,swaggerUi.setup(swaggerSpec))
 
 import requestRoutes from './routes/database.routes'
 import requestLogin from './routes/login.routes'
