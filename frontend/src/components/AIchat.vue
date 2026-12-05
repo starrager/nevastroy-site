@@ -20,6 +20,12 @@
                     <div v-if="isLoading" class="message assistant loading">Печатает...</div>
                 </div>
 
+                <div class="quick-questions" v-if="messages.length===0">
+                    <button @click="sendQuick('Сколько стоит дом?')">Сколько стоит дом?</button>
+                    <button @click="sendQuick('Какие сроки работ?')">Какие сроки?</button>
+                    <button @click="sendQuick('Где вы рабоете?')">Где вы работаете?</button>
+                </div>
+
                 <form @submit.prevent="sendMessage" class="chat-input-area">
                     <input v-model="userInput" type="text" placeholder="Задайте вопрос...":disabled="isLoading" />
                     <button type="submit":disabled="isLoading||!userInput.trim()">➤</button>
@@ -40,7 +46,7 @@ const isLoading=ref(false)
 const userInput=ref('')
 const messages=ref<{role:string,content:string}[]>([])
 const Isbtn=ref(false)
-const list=ref(['заявка','записаться','договориться','позвонить','написать'])
+const list=ref(['заявка','заявку','оставить','записаться','договориться','позвонить','написать'])
 const chatContainer=ref<HTMLElement|null>(null)
 const toast=useToast()
 
@@ -141,6 +147,11 @@ const clearChat=()=>{
     Isbtn.value=false
 }
 
+const sendQuick=async(question:string)=>{
+    userInput.value=question
+    sendMessage()
+}
+
 onMounted(()=>{
     const saved=localStorage.getItem('chat-history')
     if(saved)messages.value=JSON.parse(saved)
@@ -148,6 +159,28 @@ onMounted(()=>{
 </script>
 
 <style scoped>
+.quick-questions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    padding:10px 15px;
+    background:#f7f7f4;
+    border-top:1px solid #dedfd9;
+}
+.quick-questions button{
+    padding:8px 12px;
+    background:#fff;
+    border:1px solid #d8d9d2;
+    border-radius:20px;
+    font-size:12px;
+    cursor:pointer;
+    transition:all 0.2s;
+}
+.quick-questions button:hover{
+    background:#252c2e;
+    color:#fff;
+    border-color:#252c2e;
+}
 .chat-anim-enter-active,
 .chat-anim-leave-active{
     transition:all 0.3s ease;

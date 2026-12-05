@@ -106,7 +106,7 @@ const showallrequests=async()=>{
             headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}
         })
 
-        requests.value=response.data
+        requests.value=[...response.data]
     }catch(error){
         console.error(error)
     }finally{isLoading.value=false}
@@ -279,7 +279,7 @@ onMounted(()=>{
     border:1px solid #dedfd9;
     padding:24px;
     display:flex;
-    gap:30px;
+    gap:0px;
     flex-direction:column;
 }
 .admin-card-logs{

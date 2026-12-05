@@ -3,7 +3,7 @@
         <Header></Header>
         <main>
             <section class="hero">
-                <img class="hero-image" src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=2200&q=90" alt="Современная архитектура коммерческого здания" />
+                <img class="hero-image" src='/images/mainpage/slide1.jpg' alt="Современная архитектура коммерческого здания" />
                 <div class="hero-overlay"></div>
                 <div class="container hero-content">
                     <div class="eyebrow hero-eyebrow">
@@ -110,7 +110,6 @@
                             <div class="project-image-wrap">
                                 <img :src="project.image" :alt="project.title" loading="lazy" />
                                 <span class="project-number">0{{ index + 1 }}</span>
-                                <span class="project-open">↗</span>
                             </div>
                             <div class="project-info">
                                 <div>
@@ -166,17 +165,17 @@ const projects=[
     {
         title:'Промышленный комплекс',
         category:'Промышленное строительство',
-        image:'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=85',
+        image:'/images/mainpage/slide2.jpg'
     },
     {
         title:'Современный деловой центр',
         category:'Коммерческая недвижимость',
-        image:'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=85',
+        image:'/images/mainpage/slide3.jpg'
     },
     {
         title:'Объект городской инфраструктуры',
         category:'Общестроительные работы',
-        image:'https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=1200&q=85',
+        image:'/images/mainpage/slide4.jpg'
     }
 ]
 </script>

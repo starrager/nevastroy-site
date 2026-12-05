@@ -1,0 +1,18 @@
+import e from 'express'
+import {z} from 'zod'
+
+export const chatSchema=z.object({
+    message:z.string().min(1,'Сообщение не может быть пустым').max(100,'Сообщение не может быть слишком длинным')
+})
+
+export const loginSchema=z.object({
+    name:z.string().min(1,'Введите логин'),
+    password:z.string().min(1,'Введите пароль')
+})
+
+export const requestSchema=z.object({
+    name:z.string().min(1,'Введите имя'),
+    email:z.string().min(1,'Введите email'),
+    phone:z.string().min(1,'Введите номер телефона'),
+    message:z.string().min(1,'Введите сообщение')
+})
