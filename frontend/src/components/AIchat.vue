@@ -38,7 +38,6 @@
 <script setup lang="ts">
 import {ref,onMounted,nextTick} from 'vue'
 import axios from 'axios'
-import {isVariableDeclaration} from 'typescript'
 import {useToast} from 'vue-toastification'
 
 const isOpen=ref(false)
@@ -89,20 +88,29 @@ const typeWriter=(text:string,index:number)=>{
     try{
         let i=0
 
-        if(!messages.value[index])return
+        const target=messages.value[index]
+        if(!target)return
+        
+        target.content=''
+        let timer:ReturnType<typeof setInterval>|undefined
 
-        messages.value[index].content=''
-        const timer=setInterval(()=>{
-            if(!messages.value[index])return clearInterval(timer)
+        timer=setInterval(()=>{
+            const current=messages.value[index]
+            if(!current){
+                if(timer!==undefined)clearInterval(timer)
+                return
+            }
             if(i<text.length){
-                messages.value[index].content+=text.charAt(i)
+                current.content+=text.charAt(i)
                 i++
                 scrollToBottom()
-            }else{
-                clearInterval(timer)
+            }
+            else{
+                if(timer!==undefined)clearInterval(timer)
                 saveHistory()
             }
         },25)
+
     }catch(error){
         console.error(error)
     }
@@ -154,7 +162,10 @@ const sendQuick=async(question:string)=>{
 
 onMounted(()=>{
     const saved=localStorage.getItem('chat-history')
-    if(saved)messages.value=JSON.parse(saved)
+    if(!saved)return
+    try{
+        messages.value=JSON.parse(saved)
+    }catch{localStorage.removeItem('chat-history')}
 })
 </script>
 
