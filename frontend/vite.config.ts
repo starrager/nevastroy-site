@@ -12,7 +12,12 @@ export default defineConfig({
     build: {
         target: 'esnext',
         rollupOptions: {
-            external: ['fsevents', 'rollup'],
+            external: [],
+            onwarn(warning, warn) {
+                if (warning.code === 'CIRCULAR_DEPENDENCY') return
+                if (warning.code === 'UNRESOLVED_IMPORT') return
+                warn(warning)
+            },
         },
     },
     optimizeDeps: {
