@@ -4,30 +4,29 @@
     "private": true,
     "type": "module",
     "scripts": {
-      "dev": "vite",
-      "build": "run-p type-check \"build-only {@}\" --",
-      "preview": "vite preview",
-      "build-only": "vite build",
-      "type-check": "vue-tsc --build"
+        "dev": "vite",
+        "build": "run-p type-check \"build-only {@}\" --",
+        "preview": "vite preview",
+        "build-only": "vite build",
+        "type-check": "vue-tsc --build"
     },
     "dependencies": {
-      "aos": "^2.3.4",
-      "axios": "^1.7.0",
-      "pinia": "^2.1.7",
-      "vue": "^3.4.0",
-      "vue-router": "^4.3.0",
-      "vue-toastification": "^2.0.0-rc.5"
+        "aos": "^2.3.4",
+        "axios": "^1.7.0",
+        "pinia": "^2.1.7",
+        "vue": "^3.4.0",
+        "vue-router": "^4.3.0",
+        "vue-toastification": "^2.0.0-rc.5"
     },
     "devDependencies": {
-      "@tsconfig/node20": "^20.1.4",
-      "@types/aos": "^3.0.7",
-      "@types/node": "^20.12.0",
-      "@vitejs/plugin-vue": "^5.0.4",
-      "@vue/tsconfig": "^0.5.1",
-      "npm-run-all2": "^6.1.2",
-      "typescript": "~5.4.0",
-      "vite": "^5.2.0",
-      "vite-plugin-vue-devtools": "^7.0.0",
-      "vue-tsc": "^2.0.0"
+        "@tsconfig/node20": "^20.1.4",
+        "@types/aos": "^3.0.7",
+        "@types/node": "^20.12.0",
+        "@vitejs/plugin-vue": "^5.0.4",
+        "@vue/tsconfig": "^0.5.1",
+        "npm-run-all2": "^6.1.2",
+        "typescript": "~5.4.0",
+        "vite": "^5.2.0",
+        "vue-tsc": "^2.0.0"
     }
-  }
+}
