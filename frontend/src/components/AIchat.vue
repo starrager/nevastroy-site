@@ -153,6 +153,7 @@ const clearChat=()=>{
     messages.value=[]
     localStorage.removeItem('chat-history')
     Isbtn.value=false
+    console.log('qwe')
 }
 
 const sendQuick=async(question:string)=>{
