@@ -38,7 +38,6 @@
 <script setup lang="ts">
 import {ref,onMounted,nextTick} from 'vue'
 import axios from 'axios'
-import {useToast} from 'vue-toastification'
 
 const isOpen=ref(false)
 const isLoading=ref(false)
@@ -47,7 +46,6 @@ const messages=ref<{role:string,content:string}[]>([])
 const Isbtn=ref(false)
 const list=ref(['заявка','заявку','оставить','записаться','договориться','позвонить','написать'])
 const chatContainer=ref<HTMLElement|null>(null)
-const toast=useToast()
 
 const startResize=(e:MouseEvent)=>{
     e.preventDefault()
