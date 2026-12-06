@@ -9,14 +9,4 @@ export default defineConfig({
             '@': fileURLToPath(new URL('./src', import.meta.url)),
         },
     },
-    define: {
-        __VUE_OPTIONS_API__: true,
-        __VUE_PROD_DEVTOOLS__: false,
-    },
-    build: {
-        target: 'esnext',
-        rollupOptions: {
-            external: ['fsevents', 'node:fs', 'node:path', 'node:url'],
-        },
-    },
 })
