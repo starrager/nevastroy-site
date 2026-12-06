@@ -10,12 +10,8 @@ export default defineConfig({
         },
     },
     build: {
-        target: 'esnext',
         rollupOptions: {
-            external: []
+            external: ['fsevents'],
         },
-    },
-    optimizeDeps: {
-        exclude: ['rollup']
     },
 })
