@@ -9,19 +9,14 @@ export default defineConfig({
             '@': fileURLToPath(new URL('./src', import.meta.url)),
         },
     },
+    define: {
+        __VUE_OPTIONS_API__: true,
+        __VUE_PROD_DEVTOOLS__: false,
+    },
     build: {
         target: 'esnext',
         rollupOptions: {
-            external: [],
-            onwarn(warning, warn) {
-                if (warning.code === 'UNRESOLVED_IMPORT') return
-                if (warning.code === 'CIRCULAR_DEPENDENCY') return
-                if (warning.code === 'MODULE_LEVEL_DIRECTIVE') return
-                warn(warning)
-            },
+            external: ['fsevents', 'node:fs', 'node:path', 'node:url'],
         },
-    },
-    optimizeDeps: {
-        exclude: ['rollup'],
     },
 })
