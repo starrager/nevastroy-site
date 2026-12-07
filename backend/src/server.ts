@@ -28,7 +28,6 @@ if(fs.existsSync(logsDir)){
 app.use(cors());
 app.use(express.json());
 app.use('/api-docs',swaggerUi.serve,swaggerUi.setup(swaggerSpec))
-
 import requestRoutes from './routes/database.routes'
 import requestLogin from './routes/login.routes'
 import {logger} from './utils/logger'

@@ -53,6 +53,11 @@ const router=createRouter({
             path:'/adminpanel',
             component:AdminPanel,
             meta:{requiresAuth:true}
+        },
+        {
+            path:'/:pathMatch(.*)*',
+            name:'notFound',
+            component:()=>import('../views/NotFound.vue')
         }
     ]
 })
