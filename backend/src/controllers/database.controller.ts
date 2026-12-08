@@ -56,17 +56,9 @@ export const addtodatabase=async(req:Request,res:Response)=>{
 
 export const getfromdatabase=async(req:Request,res:Response)=>{
     try{
-        const choice=req.query.choice as string
-
-        if(choice==='2'){
-            const database=await prisma.request.findMany({where:{status:'archived'}})
-            res.status(200).json(database)
-        }
-        else if(choice==='1'){
-            const database=await prisma.request.findMany({where:{status:{not:'archived'}}})
-            res.status(200).json(database)
-        }
-        
+        const status=req.query.status as string
+        const database=await prisma.request.findMany({where:{status}})
+        res.status(200).json(database)
     }catch(error){
         logger.error(error)
         res.status(500).json({error:'Ошибка получения запросов из базы данных'})

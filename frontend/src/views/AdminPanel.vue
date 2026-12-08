@@ -14,11 +14,20 @@
 			<section class="inner-section">
 				<div class="container">
 					<div class="page-heading">
-						<span>ИСТОРИЯ ЗАЯВОК</span>
-						<span>ВСЕГО: {{ requests.length }}</span>
-                        <button @click="showLogs()" class="btn-logs">Logs</button>
-                        <button class="btn" @click="showallrequests()">
-                            {{showflag?'Активные':'Архив'}}
+                        <span>{{requestsOrLogs?'ЛОГИ ЧАТА':'ИСТОРИЯ ЗАЯВОК'}}</span>
+                        <span>ВСЕГО: {{requestsOrLogs?logs.length:requests.length}}</span>
+
+                        <template v-if="!requestsOrLogs">
+                            <input v-model="search" placeholder="Поиск по телефону или имени" class="search-input" type="text">
+                            <div class="filter-buttons">
+                                <button class="btn-filter" :class="{active:filter==='new'}" @click="loadRequests('new')">Активные</button>
+                                <button class="btn-filter" :class="{active:filter==='completed'}" @click="loadRequests('completed')">Выполненные</button>
+                                <button class="btn-filter" :class="{active:filter==='archived'}" @click="loadRequests('archived')">Архив</button>
+                            </div>
+                        </template>
+
+                        <button @click="showLogs()" class="btn-logs">
+                            {{ requestsOrLogs ? 'Заявки' : 'Logs' }}
                         </button>
 					</div>
 
@@ -34,7 +43,7 @@
                         </template>
 
 						<template v-else>
-                            <article v-for="(req,index) in requests":key="req.id" class="admin-card">
+                            <article v-for="(req,index) in paginatedRequests":key="req.id" class="admin-card">
 							    <div class="admin-card-header">
 							    	<span class="req-id"># {{ index+1 }}</span>
 							    	<span class="req-date">{{ new Date(req.createdAt).toLocaleDateString('ru-RU') }}</span>
@@ -46,7 +55,10 @@
 							    		<a :href="`mailto:${req.email}`">{{ req.email }}</a>
 							    	</div>
 							    	<p class="req-message">{{ req.message }}</p>
-                                    <button class="btn" @click="changestatus(req.id)">В архив</button>
+                                    <div class="btns">
+                                        <button class="btn-archive" @click="changestatus(req.id,'archived')">В архив</button>
+                                        <button class="btn-complete" @click="changestatus(req.id,'completed')">Выполнено</button>
+                                    </div>
 							    </div>
 						    </article>
                         </template>
@@ -57,7 +69,7 @@
 					</div>
 
                     <div class="show-logs" v-if="requestsOrLogs">
-                        <article v-for="(log,index) in logs":key="log.id" class="admin-card-logs">
+                        <article v-for="(log,index) in paginatedLogs":key="log.id" class="admin-card-logs">
 							<div class="admin-card-header">
 								<span class="req-id"># {{ index+1 }}</span>
 								<span class="req-date">{{ new Date(log.createdAt).toLocaleDateString('ru-RU') }}</span>
@@ -70,6 +82,42 @@
 							</div>
 						</article>
                     </div>
+
+                    <div class="pagination" v-if="totalPages>1&& !requestsOrLogs">
+                        <button 
+                            class="btn" 
+                            @click="currentPage--" 
+                            :disabled="currentPage===1"
+                        >
+                            ←
+                        </button>
+                        <span>{{ currentPage }} / {{ totalPages }}</span>
+                        <button 
+                            class="btn" 
+                            @click="currentPage++" 
+                            :disabled="currentPage>=totalPages"
+                        >
+                            →
+                        </button>
+                    </div>
+
+                    <div class="pagination" v-if="totalLogPages>1&&requestsOrLogs">
+                        <button 
+                            class="btn" 
+                            @click="currentLogPage--" 
+                            :disabled="currentLogPage===1"
+                        >
+                            ←
+                        </button>
+                        <span>{{ currentLogPage }} / {{ totalLogPages }}</span>
+                        <button 
+                            class="btn" 
+                            @click="currentLogPage++" 
+                            :disabled="currentLogPage>=totalLogPages"
+                        >
+                            →
+                        </button>
+                    </div>
 				</div>
 			</section>
 		</main>
@@ -77,7 +125,7 @@
 </template>
 
 <script setup lang="ts">
-import {ref,onMounted} from 'vue'
+import {ref,onMounted,computed,watch} from 'vue'
 import axios from 'axios'
 import {useRouter} from 'vue-router'
 import {useToast} from 'vue-toastification'
@@ -85,49 +133,64 @@ import {useToast} from 'vue-toastification'
 const router=useRouter()
 const requests=ref<any[]>([])
 const logs=ref<any[]>([])
-const showflag=ref(true)
 const toast=useToast()
 const requestsOrLogs=ref(false)
 const isLoading=ref(false)
+const search=ref('')
+const currentPage=ref(1)
+const currentLogPage=ref(1)
+const logsperPage=9
+const perPage=10
+const filter=ref<'new'|'archived'|'completed'>('new')
+
+const paginatedRequests=computed(()=>{
+    const start=(currentPage.value-1)*perPage
+    const end=start+perPage
+    return filteredRequests.value.slice(start,end)
+})
+
+const paginatedLogs=computed(()=>{
+    const start=(currentLogPage.value-1)*logsperPage
+    const end=start+logsperPage
+    return logs.value.slice(start,end)
+})
+const totalLogPages=computed(()=>Math.max(1,Math.ceil(logs.value.length/logsperPage)))
+
+const filteredRequests=computed(()=>{
+    if(!search.value)return requests.value
+    const q=search.value.toLowerCase()
+    return requests.value.filter(r=>
+        r.name.toLowerCase().includes(q)||(r.phone&&r.phone.includes(q))
+    )
+})
+const totalPages=computed(()=>Math.max(1,Math.ceil(filteredRequests.value.length/perPage)))
+
 
 const logout=()=>{
     localStorage.removeItem('token')
     router.push('/login')
 }
 
-const showallrequests=async()=>{
-    try{
-        isLoading.value=true
-        showflag.value=!showflag.value
+const loadRequests=async(status:'new'|'archived'|'completed')=>{
+    filter.value=status
+    currentPage.value=1
+    isLoading.value=true
 
+    try{
         const response=await axios.get(`${import.meta.env.VITE_API_URL}/api/requests`,{
-            params:{choice:showflag.value?'1':'2'},
+            params:{status},
             headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}
         })
-
         requests.value=[...response.data]
     }catch(error){
         console.error(error)
     }finally{isLoading.value=false}
 }
 
-const getrequests=async()=>{
-    isLoading.value=true
+const changestatus=async(id:number,status:string)=>{
     try{
-        const response=await axios.get(`${import.meta.env.VITE_API_URL}/api/requests`,{
-            params:{choice:'1'},
-            headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}
-        })
-        requests.value=response.data
-    }catch(error){
-        console.error(error)
-    }finally{isLoading.value=false}
-}
-
-const changestatus=async(id:number)=>{
-    try{
-        const response=await axios.put(`${import.meta.env.VITE_API_URL}/login/api/change/${id}`,{status:'archived'},{headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}})
-        getrequests()
+        const response=await axios.put(`${import.meta.env.VITE_API_URL}/api/change/${id}`,{status:`${status}`},{headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}})
+        loadRequests(filter.value)
         toast.info('Статус изменен.')
     }catch(error){
         console.error(error)
@@ -137,7 +200,7 @@ const changestatus=async(id:number)=>{
 const deletefrombd=async(id:number)=>{
     try{
         const response=await axios.delete(`${import.meta.env.VITE_API_URL}/login/api/deletefrombd/${id}`,{headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}})
-        getrequests()
+        loadRequests(filter.value)
         toast.info('Заявка удалена.')
     }catch(error){
         console.error(error)
@@ -158,11 +221,56 @@ const showLogs=async()=>{
 }
 
 onMounted(()=>{
-    getrequests()
+    loadRequests('new')
+})
+
+watch(search,()=>{
+    currentPage.value=1
 })
 </script>
 
 <style scoped>
+.filter-buttons{
+    display:flex;
+    gap:8px;
+}
+.btn-filter{
+    padding:8px 14px;
+    background:transparent;
+    border:1px solid #d8d9d2;
+    color:#686b64;
+    font-family:inherit;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    transition:background .2s,color .2s,border-color .2s;
+}
+.btn-filter:hover{
+    border-color:#292c28;
+    color:#292c28;
+}
+.btn-filter.active{
+    background:#292c28;
+    border-color:#292c28;
+    color:#fff;
+}
+.search-input{
+    padding:10px 14px;
+    border:1px solid #4e4e4b;
+    background:#fff;
+    font-family:inherit;
+    font-size:13px;
+    color:#292c28;
+    width:300px;
+    outline:none;
+    transition:border-color .2s;
+}
+.search-input::placeholder{
+    color:#000000;
+}
+.search-input:focus{
+    border-color:#292c28;
+}
 .skeleton-card{
     background:#fff;
     border:1px solid #dedfd9;
@@ -215,6 +323,43 @@ onMounted(()=>{
 .inner-hero h1 span{
     color:#ed3434;
 }
+.btns{
+    display:flex;
+    gap:10px;
+    margin-top:auto;
+}
+.btn-archive{
+    flex:1;
+    padding:10px 16px;
+    background:#fff;
+    border:1px solid #ed3434;
+    color:#ed3434;
+    font-family:inherit;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    transition:background .2s,color .2s;
+}
+.btn-archive:hover{
+    background:#ed3434;
+    color:#fff;
+}
+.btn-complete{
+    flex:1;
+    padding:10px 16px;
+    background:#fff;
+    border:1px solid #397d20;
+    color:#397d20;
+    font-family:inherit;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+    transition:background .2s,border-color .2s;
+}
+.btn-complete:hover{
+    background:rgb(10, 45, 10);
+    border-color:green;
+}
 .btn{
     color:black;
     font-family:inherit;
@@ -223,6 +368,7 @@ onMounted(()=>{
     padding:12px 24px;
     border:1px solid black;
 }
+
 .btn-logs{
     color:black;
     font-family:inherit;
@@ -230,7 +376,6 @@ onMounted(()=>{
     cursor:pointer;
     padding:12px 24px;
     border:1px solid black;
-    margin-left:700px;
 }
 .logout-btn{
     padding:12px 24px;
@@ -253,11 +398,11 @@ onMounted(()=>{
     display:flex;
     align-items:center;
     justify-content:space-between;
-    gap:20px;
+    gap:0px;
     padding-bottom:20px;
     border-bottom:1px solid #dedfd9;
     color:#74776e;
-    font-size:12px;
+    font-size:14px;
     font-weight:700;
     letter-spacing:.12em;
 }
@@ -272,11 +417,13 @@ onMounted(()=>{
     grid-template-columns:repeat(2,1fr);
     gap:24px;
     margin-top:30px;
+    align-items:stretch;
 }
 .admin-card{
     background:#fff;
     border:1px solid #dedfd9;
     padding:24px;
+    height:100%;
     display:flex;
     gap:0px;
     flex-direction:column;
@@ -296,6 +443,22 @@ onMounted(()=>{
     font-weight:700;
     margin-bottom:5px;
 }
+.pagination{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:15px;
+    margin-top:30px;
+}
+.pagination span{
+    font-size:14px;
+    font-weight:700;
+    color:#292c28;
+}
+.pagination .btn:disabled{
+    opacity:0.4;
+    cursor:not-allowed;
+}
 .req-id{
     color:#ed3434;
 }
@@ -303,6 +466,9 @@ onMounted(()=>{
     margin:0 0 10px;
     font-size:20px;
     font-weight:500;
+    display:flex;
+    flex-direction:column;
+    flex-grow:1;
 }
 .req-contacts{
     display:flex;

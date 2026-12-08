@@ -63,7 +63,7 @@ const certificates=[
 ]
 </script>
 
-<style>
+<style scoped>
 .img{
     width:400px;
     height:500px;

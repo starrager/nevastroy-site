@@ -126,7 +126,65 @@ const submit=async()=>{
 
 </script>
 
-<style>
+<style scoped>
+.container{
+    width:min(1240px,calc(100% - 80px));
+    margin-inline:auto;
+}
+.inner-page{
+    background:#f7f7f4;
+    color:#252724;
+    min-height:100vh;
+}
+.inner-hero{
+    background:#252c2e;
+    color:#fff;
+    padding:88px 0 36px;
+}
+.page-kicker{
+    font-size:13px;
+    letter-spacing:.14em;
+    color:#c5c8c0;
+    font-weight:700;
+}
+.inner-hero h1{
+    margin:34px 0 18px;
+    font-size:clamp(48px,6vw,76px);
+    font-weight:500;
+    letter-spacing:-.06em;
+    line-height:1.05;
+}
+.inner-hero h1 span{
+    color:#ed3434;
+}
+.inner-hero p{
+    max-width:570px;
+    color:#d1d3cd;
+    font-size:18px;
+    line-height:1.8;
+}
+.page-breadcrumb{
+    margin-top:65px;
+    padding-top:18px;
+    border-top:1px solid rgba(255,255,255,.2);
+    font-size:13px;
+    color:#b8bbb3;
+}
+.inner-section{
+    padding:65px 0 80px;
+}
+.page-heading{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    padding-bottom:20px;
+    border-bottom:1px solid #dedfd9;
+    color:#74776e;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.12em;
+}
 .section-title{
     margin:0 0 10px;
     font-size:28px;
@@ -145,7 +203,7 @@ hr{
     border-top:1px solid #dedfd9;
 }
 .info-block h5{
-    margin:10px 0 10px 0;
+    margin:10px 0;
     font-size:20px;
     font-weight:500;
     letter-spacing:-.04em;
@@ -222,5 +280,41 @@ hr{
     grid-template-columns:1fr 1.5fr;
     gap:65px;
     padding-top:40px;
+}
+@media(max-width:760px){
+    .container{
+        width:calc(100% - 40px);
+    }
+    .inner-hero{
+        padding-top:65px;
+    }
+    .inner-hero h1{
+        font-size:48px;
+    }
+    .inner-hero p{
+        font-size:16px;
+    }
+    .inner-section{
+        padding:48px 0 55px;
+    }
+    .contacts-layout{
+        grid-template-columns:1fr;
+        gap:25px;
+        padding-top:28px;
+    }
+}
+@media(max-width:420px){
+    .container{
+        width:calc(100% - 32px);
+    }
+    .inner-hero h1{
+        font-size:41px;
+    }
+    .inner-hero p{
+        font-size:15px;
+    }
+    .page-heading{
+        font-size:10px;
+    }
 }
 </style>
