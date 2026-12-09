@@ -1,5 +1,5 @@
 import {Router} from 'express'
-import {addtodatabase,getfromdatabase,deletefromdatabase,changestatus,getLogsToAdminPanel} from '../controllers/database.controller'
+import {addtodatabase,getfromdatabase,deletefromdatabase,changestatus,getLogsToAdminPanel,exportToCSV} from '../controllers/database.controller'
 import {chatWithAI} from '../controllers/ai.controller'
 import {middleware} from '../middleware/middleware'
 
@@ -156,5 +156,8 @@ router.post('/chat',chatWithAI)
 *         description: Нет доступа
 */
 router.get('/logs',middleware,getLogsToAdminPanel)
+
+
+router.get('/export',middleware,exportToCSV)
 
 export default router

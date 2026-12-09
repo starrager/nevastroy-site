@@ -96,3 +96,28 @@ export const getLogsToAdminPanel=async(req:Request,res:Response)=>{
         return res.status(501).json({error:'Ошибка получения логов для админ панели'})
     }
 }
+
+export const exportToCSV=async(req:Request,res:Response)=>{
+    try{
+        const requests=await prisma.request.findMany()
+        const header='ID,ИМЯ,Email,Телефон,Сообщение,Статус,Дата\n'
+
+        const rows=requests.map(r=>{
+            const name=`"${r.name.replace(/"/g,'"')}"`
+            const email=`"${r.email.replace(/"/g,'""')}"`
+            const phone=`"${(r.phone||'').replace(/"/g,'""')}"`
+            const message=`"${r.message.replace(/"/g,'""')}"`
+            const date=new Date(r.createdAt).toLocaleString('ru-RU')
+            
+            return `${r.id},${name},${email},${phone},${message},${r.status},${date}`
+        }).join('\n')
+
+        res.setHeader('Content-Type','text/csv; charset=utf-8-sig')
+        res.setHeader('Content-Disposition','attachment; filename="requests.csv"')
+
+        res.send('\uFEFF'+header+rows)
+    }catch(error){
+        logger.error(error)
+        res.status(501).json({error:'Ошибка экспорта'})
+    }
+}

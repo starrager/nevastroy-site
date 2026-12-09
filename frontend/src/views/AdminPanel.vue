@@ -14,6 +14,7 @@
 			<section class="inner-section">
 				<div class="container">
 					<div class="page-heading">
+                        <button @click="exportCSV" class="btn-export">Скачать Excel</button>
                         <span>{{requestsOrLogs?'ЛОГИ ЧАТА':'ИСТОРИЯ ЗАЯВОК'}}</span>
                         <span>ВСЕГО: {{requestsOrLogs?logs.length:requests.length}}</span>
 
@@ -56,8 +57,8 @@
 							    	</div>
 							    	<p class="req-message">{{ req.message }}</p>
                                     <div class="btns">
-                                        <button class="btn-archive" @click="changestatus(req.id,'archived')">В архив</button>
-                                        <button class="btn-complete" @click="changestatus(req.id,'completed')">Выполнено</button>
+                                        <button v-if="filter!=='archived'" class="btn-archive" @click="changestatus(req.id,'archived')">В архив</button>
+                                        <button v-if="filter!=='completed'" class="btn-complete" @click="changestatus(req.id,'completed')">Выполнено</button>
                                     </div>
 							    </div>
 						    </article>
@@ -220,6 +221,28 @@ const showLogs=async()=>{
     }finally{isLoading.value=false}
 }
 
+const exportCSV=async()=>{
+    try{
+        const response=await axios.get(`${import.meta.env.VITE_API_URL}/api/export`,{
+            headers:{Authorization:`Bearer ${localStorage.getItem('token')}`},
+            responseType:'blob'
+        })
+
+        const url=window.URL.createObjectURL(new Blob([response.data]))
+        const link=document.createElement('a')
+        link.href=url
+        link.setAttribute('download','requests.csv')
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+
+        toast.success('Заявки выгружены')
+    }catch(error){
+        console.error(error)
+        toast.error('Ошибка экспорта')
+    }
+}
+
 onMounted(()=>{
     loadRequests('new')
 })
@@ -230,6 +253,19 @@ watch(search,()=>{
 </script>
 
 <style scoped>
+.btn-export{
+    color:black;
+    font-family:inherit;
+    font-size:14px;
+    cursor:pointer;
+    padding:12px 24px;
+    border:1px solid black;
+    background:#fff;
+    transition:background .2s;
+}
+.btn-export:hover{
+    background:#e9eae4;
+}
 .filter-buttons{
     display:flex;
     gap:8px;
