@@ -19,8 +19,8 @@
                         от первоначальной идеи до её воплощения.
                     </p>
                     <div class="hero-actions">
-                        <a class="button button-light" href="#projects">Наши проекты <span>↗</span></a>
-                        <a class="text-link hero-link" href="#about">Узнать о компании <span>↓</span></a>
+                        <a class="button button-light" href="#projects">Наши проекты</a>
+                        <a class="text-link hero-link" href="#about">Узнать о компании</a>
                     </div>
                     <div class="hero-bottom">
                         <span>01 / 04</span>
@@ -625,7 +625,6 @@ a:focus-visible{
 .button-dark:hover{
     background:#484b44;
 }
-
 @media (max-width:1000px){
     .container{
         width:calc(100% - 48px);
@@ -637,7 +636,6 @@ a:focus-visible{
         padding-block:64px;
     }
 }
-
 @media (max-width:760px){
     .container{
         width:calc(100% - 40px);
@@ -743,7 +741,6 @@ a:focus-visible{
         gap:30px;
     }
 }
-
 @media (max-width:420px){
     .container{
         width:calc(100% - 32px);

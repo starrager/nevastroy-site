@@ -14,5 +14,5 @@ export const requestSchema=z.object({
     name:z.string().min(1,'Введите имя'),
     email:z.string().min(1,'Введите email'),
     phone:z.string().min(1,'Введите номер телефона'),
-    message:z.string().min(1,'Введите сообщение')
+    message:z.string().min(1,'Введите сообщение').max(500,'Сообщение слишком длинное.')
 })

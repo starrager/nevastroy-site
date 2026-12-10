@@ -81,6 +81,15 @@
                         </form>
                     </div>
                 </div>
+
+                <div v-if="showSuccess" class="modal-overlay" @click.self="showSuccess=false">
+                    <div class="modal-card">
+                        <div class="modal-icon">✓</div>
+                        <h3>Спасибо!</h3>
+                        <p>Ваша заявка принята. Мы свяжемся с вами в ближайшее время.</p>
+                        <button @click="showSuccess=false" class="modal-btn">Отлично</button>
+                    </div>
+                </div>
             </div>
         </section>
     </main>
@@ -101,6 +110,7 @@ const email=ref('')
 const phone=ref('')
 const message=ref('')
 const toast=useToast()
+const showSuccess=ref(false)
 
 const submit=async()=>{
     try{
@@ -117,6 +127,7 @@ const submit=async()=>{
         email.value=''
         phone.value=''
         message.value=''
+        showSuccess.value=true
 
         toast.success('Заявка отправлена')
     }catch(error){
@@ -316,5 +327,57 @@ hr{
     .page-heading{
         font-size:10px;
     }
+}
+.modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.6);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:1000;
+}
+.modal-card{
+    background:#fff;
+    padding:40px;
+    border-radius:12px;
+    text-align:center;
+    max-width:400px;
+    width:100%;
+    animation:popIn 0.3s ease;
+}
+.modal-icon{
+    width:60px;
+    height:60px;
+    background:#397d20;
+    color:#fff;
+    font-size:32px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:0 auto 20px;
+}
+.modal-card h3{
+    margin:0 0 10px;
+    font-size:24px;
+}
+.modal-card p{
+    color:#777a73;
+    margin:0 0 25px;
+    font-size:15px;
+}
+.modal-btn{
+    padding:12px 30px;
+    background:#292c28;
+    color:#fff;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:700;
+}
+@keyframes popIn{
+    from{transform:scale(0.9);opacity:0;}
+    to{transform:scale(1);opacity:1 }
 }
 </style>

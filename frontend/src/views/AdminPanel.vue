@@ -21,9 +21,9 @@
                         <template v-if="!requestsOrLogs">
                             <input v-model="search" placeholder="Поиск по телефону или имени" class="search-input" type="text">
                             <div class="filter-buttons">
-                                <button class="btn-filter" :class="{active:filter==='new'}" @click="loadRequests('new')">Активные</button>
-                                <button class="btn-filter" :class="{active:filter==='completed'}" @click="loadRequests('completed')">Выполненные</button>
-                                <button class="btn-filter" :class="{active:filter==='archived'}" @click="loadRequests('archived')">Архив</button>
+                                <button class="btn-filter":class="{active:filter==='new'}" @click="loadRequests('new')">Активные</button>
+                                <button class="btn-filter":class="{active:filter==='completed'}" @click="loadRequests('completed')">Выполненные</button>
+                                <button class="btn-filter":class="{active:filter==='archived'}" @click="loadRequests('archived')">Архив</button>
                             </div>
                         </template>
 
@@ -32,92 +32,82 @@
                         </button>
 					</div>
 
-					<div class="admin-grid" v-if="!requestsOrLogs">
+                    <div class="admin-grid" v-if="!requestsOrLogs&&isLoading">
+                        <div v-for="i in 4":key="i" class="skeleton-card">
+                            <div class="skeleton-line short"></div>
+                            <div class="skeleton-line long"></div>
+                            <div class="skeleton-line medium"></div>
+                            <div class="skeleton-line long"></div>
+                        </div>
+                    </div>
 
-                        <template v-if="isLoading">
+                    <TransitionGroup name="card" tag="div" class="admin-grid" v-if="!requestsOrLogs" appear>                   
+                        <article 
+                            v-for="(req,index) in paginatedRequests" 
+                            :key="req.id" 
+                            class="admin-card"
+                            v-if="!isLoading" 
+                        >
+                            <div class="admin-card-header">
+                                <div class="header-left">
+                                    <span class="req-id"># {{index+1}}</span>
+                                    <span class="req-date">{{new Date(req.createdAt).toLocaleDateString('ru-RU')}}</span>
+                                </div>
+                                <button class="btn-delete" @click="deletefrombd(req.id)" title="Удалить заявку">✕</button>
+                            </div>
+                            <div class="admin-card-body">
+                                <h3>{{req.name}}</h3>
+                                <div class="req-contacts">
+                                    <a :href="`tel:${req.phone}`">{{req.phone}}</a>
+                                    <a :href="`mailto:${req.email}`">{{req.email}}</a>
+                                </div>
+                                <p class="req-message">{{req.message}}</p>
+                                <div class="btns">
+                                    <button v-if="filter!=='archived'" class="btn-archive" @click="changestatus(req.id,'archived')">В архив</button>
+                                    <button v-if="filter!=='completed'" class="btn-complete" @click="changestatus(req.id,'completed')">Выполнено</button>
+                                </div>
+                            </div>
+                        </article>
+                    
+                        <div v-if="isLoading" key="skeletons" class="admin-grid" style="grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px;">
                             <div v-for="i in 4" :key="i" class="skeleton-card">
                                 <div class="skeleton-line short"></div>
                                 <div class="skeleton-line long"></div>
                                 <div class="skeleton-line medium"></div>
                                 <div class="skeleton-line long"></div>
                             </div>
-                        </template>
+                        </div>
+                    
+                        <div v-if="requests.length===0 && !isLoading" class="empty-state" key="empty">
+                            Заявок пока нет.
+                        </div>
+                    </TransitionGroup>
 
-						<template v-else>
-                            <article v-for="(req,index) in paginatedRequests":key="req.id" class="admin-card">
-							    <div class="admin-card-header">
-							    	<span class="req-id"># {{ index+1 }}</span>
-							    	<span class="req-date">{{ new Date(req.createdAt).toLocaleDateString('ru-RU') }}</span>
-							    </div>
-							    <div class="admin-card-body">
-							    	<h3>{{ req.name }}</h3>
-							    	<div class="req-contacts">
-							    		<a :href="`tel:${req.phone}`">{{ req.phone }}</a>
-							    		<a :href="`mailto:${req.email}`">{{ req.email }}</a>
-							    	</div>
-							    	<p class="req-message">{{ req.message }}</p>
-                                    <div class="btns">
-                                        <button v-if="filter!=='archived'" class="btn-archive" @click="changestatus(req.id,'archived')">В архив</button>
-                                        <button v-if="filter!=='completed'" class="btn-complete" @click="changestatus(req.id,'completed')">Выполнено</button>
-                                    </div>
-							    </div>
-						    </article>
-                        </template>
-						
-						<div v-if="requests.length===0" class="empty-state">
-							Заявок пока нет.
-						</div>
-					</div>
-
-                    <div class="show-logs" v-if="requestsOrLogs">
-                        <article v-for="(log,index) in paginatedLogs":key="log.id" class="admin-card-logs">
+                    <TransitionGroup name="log" tag="div" class="show-logs" v-if="requestsOrLogs">
+                        <article v-for="(log,index) in paginatedLogs":key="log.id" class="admin-card-logs" :style="{transitionDelay:`${index * 0.05}s`}">
 							<div class="admin-card-header">
-								<span class="req-id"># {{ index+1 }}</span>
-								<span class="req-date">{{ new Date(log.createdAt).toLocaleDateString('ru-RU') }}</span>
+								<span class="req-id"># {{index+1}}</span>
+								<span class="req-date">{{new Date(log.createdAt).toLocaleDateString('ru-RU')}}</span>
 							</div>
 							<div class="admin-card-body">
 								<div class="req-contacts">
-									<h4>Запрос юзера:</h4> <p>{{ log.question }}</p>
-                                    <h4>Ответ ии:</h4> <p>{{ log.answer }}</p>
+									<h4>Запрос юзера:</h4> <p>{{log.question}}</p>
+                                    <h4>Ответ ии:</h4> <p>{{log.answer}}</p>
 								</div>
 							</div>
 						</article>
-                    </div>
+                    </TransitionGroup>
 
-                    <div class="pagination" v-if="totalPages>1&& !requestsOrLogs">
-                        <button 
-                            class="btn" 
-                            @click="currentPage--" 
-                            :disabled="currentPage===1"
-                        >
-                            ←
-                        </button>
-                        <span>{{ currentPage }} / {{ totalPages }}</span>
-                        <button 
-                            class="btn" 
-                            @click="currentPage++" 
-                            :disabled="currentPage>=totalPages"
-                        >
-                            →
-                        </button>
+                    <div class="pagination" v-if="totalPages>1&&!requestsOrLogs">
+                        <button class="btn" @click="currentPage--":disabled="currentPage===1">←</button>
+                        <span>{{currentPage}} / {{ totalPages}}</span>
+                        <button class="btn" @click="currentPage++":disabled="currentPage>=totalPages">→</button>
                     </div>
 
                     <div class="pagination" v-if="totalLogPages>1&&requestsOrLogs">
-                        <button 
-                            class="btn" 
-                            @click="currentLogPage--" 
-                            :disabled="currentLogPage===1"
-                        >
-                            ←
-                        </button>
-                        <span>{{ currentLogPage }} / {{ totalLogPages }}</span>
-                        <button 
-                            class="btn" 
-                            @click="currentLogPage++" 
-                            :disabled="currentLogPage>=totalLogPages"
-                        >
-                            →
-                        </button>
+                        <button class="btn" @click="currentLogPage--":disabled="currentLogPage===1">←</button>
+                        <span>{{currentLogPage}} / {{totalLogPages}}</span>
+                        <button class="btn" @click="currentLogPage++":disabled="currentLogPage>=totalLogPages">→</button>
                     </div>
 				</div>
 			</section>
@@ -128,10 +118,11 @@
 <script setup lang="ts">
 import {ref,onMounted,computed,watch} from 'vue'
 import axios from 'axios'
-import {useRouter} from 'vue-router'
+import {useRouter,useRoute} from 'vue-router'
 import {useToast} from 'vue-toastification'
 
 const router=useRouter()
+const route=useRoute()
 const requests=ref<any[]>([])
 const logs=ref<any[]>([])
 const toast=useToast()
@@ -161,7 +152,8 @@ const filteredRequests=computed(()=>{
     if(!search.value)return requests.value
     const q=search.value.toLowerCase()
     return requests.value.filter(r=>
-        r.name.toLowerCase().includes(q)||(r.phone&&r.phone.includes(q))
+        r.name.toLowerCase().includes(q)||(r.phone&&r.phone.includes(q)||
+        r.email.toLowerCase().includes(q))
     )
 })
 const totalPages=computed(()=>Math.max(1,Math.ceil(filteredRequests.value.length/perPage)))
@@ -176,8 +168,11 @@ const loadRequests=async(status:'new'|'archived'|'completed')=>{
     filter.value=status
     currentPage.value=1
     isLoading.value=true
+    requests.value=[]
+    router.replace({query:{...route.query,status}})
 
     try{
+        await new Promise(resolve=>setTimeout(resolve,150)) 
         const response=await axios.get(`${import.meta.env.VITE_API_URL}/api/requests`,{
             params:{status},
             headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}
@@ -200,25 +195,34 @@ const changestatus=async(id:number,status:string)=>{
 
 const deletefrombd=async(id:number)=>{
     try{
-        const response=await axios.delete(`${import.meta.env.VITE_API_URL}/login/api/deletefrombd/${id}`,{headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}})
-        loadRequests(filter.value)
-        toast.info('Заявка удалена.')
+        if(confirm('Вы действительно хотите это удалить?')){
+            const response=await axios.delete(`${import.meta.env.VITE_API_URL}/login/api/deletefrombd/${id}`,{headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}})
+            loadRequests(filter.value)
+            toast.info('Заявка удалена.')
+        }
+        else{return}
     }catch(error){
         console.error(error)
     }
 }
 
 const showLogs=async()=>{
-    try{
-        isLoading.value=true
-        requestsOrLogs.value=!requestsOrLogs.value
-        const response=await axios.get(`${import.meta.env.VITE_API_URL}/api/logs?t=${Date.now()}`,
+    requestsOrLogs.value=!requestsOrLogs.value
+
+    if(requestsOrLogs.value){
+        try{
+            isLoading.value=true
+            logs.value=[]
+            currentLogPage.value=1
+    
+            const response=await axios.get(`${import.meta.env.VITE_API_URL}/api/logs?t=${Date.now()}`,
             {headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}}
-        )
-        logs.value=response.data
-    }catch(error){
-        console.error(error)
-    }finally{isLoading.value=false}
+            )
+            logs.value=response.data
+        }catch(error){
+            console.error(error)
+        }finally{isLoading.value=false}
+    }
 }
 
 const exportCSV=async()=>{
@@ -244,7 +248,8 @@ const exportCSV=async()=>{
 }
 
 onMounted(()=>{
-    loadRequests('new')
+    const initionalStatus=(route.query.status as 'new'|'archived'|'completed')||'new'
+    loadRequests(initionalStatus)
 })
 
 watch(search,()=>{
@@ -474,10 +479,13 @@ watch(search,()=>{
 .admin-card-header{
     display:flex;
     justify-content:space-between;
-    font-size:12px;
-    color:#777a73;
-    font-weight:700;
-    margin-bottom:5px;
+    align-items:flex-start;
+    margin-top:-10px;
+}
+.header-left{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
 }
 .pagination{
     display:flex;
@@ -496,7 +504,28 @@ watch(search,()=>{
     cursor:not-allowed;
 }
 .req-id{
+    font-size:12px;
     color:#ed3434;
+    font-weight:700;
+}
+.req-date {
+    font-size:12px;
+    color:#777a73;
+    font-weight:700;
+}
+.btn-delete{
+    background:transparent;
+    border:none;
+    color:#ed3434;
+    font-size:18px;
+    cursor:pointer;
+    line-height:1;
+    padding:0;
+    transition:transform 0.2s,opacity 0.2s;
+}
+.btn-delete:hover{
+    transform:scale(1.2);
+    opacity:0.8;
 }
 .admin-card-body{
     margin:0 0 10px;
@@ -564,5 +593,52 @@ watch(search,()=>{
     .admin-grid{
         grid-template-columns:1fr;
     }
+}
+.card-enter-active,
+.card-leave-active{
+    transition:all 0.4s ease;
+}
+.card-enter-from,
+.card-leave-to{
+    opacity:0;
+    transform:scale(0.8) translateY(20px);
+}
+.card-leave-active {
+    position:absolute;
+}
+.log-enter-active,
+.log-leave-active{
+    transition:all 0.5s ease;
+}
+.log-enter-from,
+.log-leave-to{
+    opacity:0;
+    transform:translateY(30px) scale(0.95);
+}
+.log-leave-active{
+    position:absolute;
+}
+.admin-card-logs .admin-card-header{
+    margin-bottom:10px;
+}
+.admin-card-logs .req-contacts{
+    gap:8px;
+    margin-bottom:0;
+}
+.admin-card-logs .req-contacts h4{
+    margin:0;
+    font-size:17px;
+    color:#777a73;
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+}
+.admin-card-logs .req-contacts p{
+    margin:0 0 12px 0;
+    font-size:20px;
+    line-height:1.5;
+    color:#292c28;
+}
+.admin-card-logs .req-contacts p:last-child{
+    margin-bottom:0;
 }
 </style>

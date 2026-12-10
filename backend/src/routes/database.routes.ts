@@ -157,7 +157,24 @@ router.post('/chat',chatWithAI)
 */
 router.get('/logs',middleware,getLogsToAdminPanel)
 
-
+/**
+* @swagger
+* /api/export:
+*   get:
+*     summary: Экспорт всех заявок в CSV
+*     tags: [Заявки]
+*     security:
+*       - bearerAuth: []
+*     responses:
+*       200:
+*         description: CSV-файл с заявками
+*         content:
+*           text/csv:
+*             schema:
+*               type: string
+*       401:
+*         description: Нет доступа (нет токена)
+*/
 router.get('/export',middleware,exportToCSV)
 
 export default router
