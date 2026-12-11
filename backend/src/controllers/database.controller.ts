@@ -57,7 +57,11 @@ export const addtodatabase=async(req:Request,res:Response)=>{
 export const getfromdatabase=async(req:Request,res:Response)=>{
     try{
         const status=req.query.status as string
-        const database=await prisma.request.findMany({where:{status}})
+        let database
+
+        if(!status)database=await prisma.request.findMany()
+        else database=await prisma.request.findMany({where:{status}})
+
         res.status(200).json(database)
     }catch(error){
         logger.error(error)
@@ -69,6 +73,7 @@ export const deletefromdatabase=async(req:Request,res:Response)=>{
     try{
         const id=Number(req.params.id)
         const del=await prisma.request.delete({where:{id}})
+        return res.json({success:true})
     }catch(error){
         logger.error(error)
         res.status(501).json({error:'Ошибка удаления из базы данных'})
@@ -99,22 +104,37 @@ export const getLogsToAdminPanel=async(req:Request,res:Response)=>{
 
 export const exportToCSV=async(req:Request,res:Response)=>{
     try{
-        const requests=await prisma.request.findMany()
-        const header='ID,ИМЯ,Email,Телефон,Сообщение,Статус,Дата\n'
+        const type=req.query.type as string
+        let header=''
+        let rows=''
+        let filename
 
-        const rows=requests.map(r=>{
-            const name=`"${r.name.replace(/"/g,'"')}"`
-            const email=`"${r.email.replace(/"/g,'""')}"`
-            const phone=`"${(r.phone||'').replace(/"/g,'""')}"`
-            const message=`"${r.message.replace(/"/g,'""')}"`
-            const date=new Date(r.createdAt).toLocaleString('ru-RU')
-            
-            return `${r.id},${name},${email},${phone},${message},${r.status},${date}`
-        }).join('\n')
+        if(type==='logs'){
+            const logs=await prisma.chatLog.findMany()
+            header='ID,Вопрос пользователя,Ответ ИИ,Дата\n'
+            rows=logs.map(l=>{
+                const question=`"${l.question.replace(/"/g,'""').replace(/[\r\n]+/g,' ')}"`
+                const answer=`"${l.answer.replace(/"/g,'""').replace(/[\r\n]+/g,' ')}"`
+                const date=new Date(l.createdAt).toLocaleString('ru-RU')
+                return `${l.id},${question},${answer},${date}`
+            }).join('\n')
+            filename='logs.csv'
+        }else{
+            const requests=await prisma.request.findMany()
+            header='ID,ИМЯ,Email,Телефон,Сообщение,Статус,Дата\n'
+            rows=requests.map(r=>{
+                const name=`"${r.name.replace(/"/g,'""')}"`
+                const email=`"${r.email.replace(/"/g,'""')}"`
+                const phone=`"${(r.phone||'').replace(/"/g,'""')}"`
+                const message=`"${r.message.replace(/"/g,'""').replace(/[\r\n]+/g,' ')}"`
+                const date=new Date(r.createdAt).toLocaleString('ru-RU')
+                return `${r.id},${name},${email},${phone},${message},${r.status},${date}`
+            }).join('\n')
+            filename='requests.csv'
+        }
 
         res.setHeader('Content-Type','text/csv; charset=utf-8-sig')
-        res.setHeader('Content-Disposition','attachment; filename="requests.csv"')
-
+        res.setHeader('Content-Disposition',`attachment; filename="${filename}"`)
         res.send('\uFEFF'+header+rows)
     }catch(error){
         logger.error(error)

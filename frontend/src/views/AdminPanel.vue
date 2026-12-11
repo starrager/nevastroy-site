@@ -14,13 +14,14 @@
 			<section class="inner-section">
 				<div class="container">
 					<div class="page-heading">
-                        <button @click="exportCSV" class="btn-export">Скачать Excel</button>
+                        <button @click="exportCSV(requestsOrLogs?'logs':'requests')" class="btn-export">Скачать {{requestsOrLogs?'логи':'Excel'}}</button>
                         <span>{{requestsOrLogs?'ЛОГИ ЧАТА':'ИСТОРИЯ ЗАЯВОК'}}</span>
                         <span>ВСЕГО: {{requestsOrLogs?logs.length:requests.length}}</span>
 
                         <template v-if="!requestsOrLogs">
                             <input v-model="search" placeholder="Поиск по телефону или имени" class="search-input" type="text">
                             <div class="filter-buttons">
+                                <button class="btn-filter":class="{active:filter==='all'}" @click="loadRequests('all')">Все</button>
                                 <button class="btn-filter":class="{active:filter==='new'}" @click="loadRequests('new')">Активные</button>
                                 <button class="btn-filter":class="{active:filter==='completed'}" @click="loadRequests('completed')">Выполненные</button>
                                 <button class="btn-filter":class="{active:filter==='archived'}" @click="loadRequests('archived')">Архив</button>
@@ -46,14 +47,14 @@
                             v-for="(req,index) in paginatedRequests" 
                             :key="req.id" 
                             class="admin-card"
-                            v-if="!isLoading" 
                         >
                             <div class="admin-card-header">
                                 <div class="header-left">
                                     <span class="req-id"># {{index+1}}</span>
                                     <span class="req-date">{{new Date(req.createdAt).toLocaleDateString('ru-RU')}}</span>
                                 </div>
-                                <button class="btn-delete" @click="deletefrombd(req.id)" title="Удалить заявку">✕</button>
+
+                                <button class="btn-delete" @click="deleteId=req.id" title="Удалить заявку">✕</button>
                             </div>
                             <div class="admin-card-body">
                                 <h3>{{req.name}}</h3>
@@ -111,6 +112,21 @@
                     </div>
 				</div>
 			</section>
+            <Transition name="modal">
+                <div v-if="deleteId" class="modal-overlay" @click.self="deleteId=null">
+                    <div class="modal-card">
+                        <div class="modal-icon">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                        </div>
+                        <h3>Удалить заявку?</h3>
+                        <p>Это действие нельзя отменить. Данные будут удалены навсегда.</p>
+                        <div class="modal-actions">
+                            <button @click="deleteId=null" class="btn-cancel">Отмена</button>
+                            <button @click="confirmDelete" class="btn-danger">Удалить</button>
+                        </div>
+                    </div>
+                </div>
+            </Transition>
 		</main>
 	</div>
 </template>
@@ -133,7 +149,8 @@ const currentPage=ref(1)
 const currentLogPage=ref(1)
 const logsperPage=9
 const perPage=10
-const filter=ref<'new'|'archived'|'completed'>('new')
+const filter=ref<'new'|'archived'|'completed'|'all'>('new')
+const deleteId=ref<number|null>(null)
 
 const paginatedRequests=computed(()=>{
     const start=(currentPage.value-1)*perPage
@@ -158,23 +175,23 @@ const filteredRequests=computed(()=>{
 })
 const totalPages=computed(()=>Math.max(1,Math.ceil(filteredRequests.value.length/perPage)))
 
-
 const logout=()=>{
     localStorage.removeItem('token')
     router.push('/login')
 }
 
-const loadRequests=async(status:'new'|'archived'|'completed')=>{
+const loadRequests=async(status:'new'|'archived'|'completed'|'all')=>{
     filter.value=status
     currentPage.value=1
     isLoading.value=true
     requests.value=[]
     router.replace({query:{...route.query,status}})
+    const params=status==='all'?{}:{status}
 
     try{
         await new Promise(resolve=>setTimeout(resolve,150)) 
         const response=await axios.get(`${import.meta.env.VITE_API_URL}/api/requests`,{
-            params:{status},
+            params,
             headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}
         })
         requests.value=[...response.data]
@@ -193,17 +210,19 @@ const changestatus=async(id:number,status:string)=>{
     }
 }
 
-const deletefrombd=async(id:number)=>{
+const confirmDelete=async()=>{
+    if(!deleteId.value)return
+    const idToDelete=deleteId.value
+    deleteId.value=null
     try{
-        if(confirm('Вы действительно хотите это удалить?')){
-            const response=await axios.delete(`${import.meta.env.VITE_API_URL}/login/api/deletefrombd/${id}`,{headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}})
-            loadRequests(filter.value)
-            toast.info('Заявка удалена.')
-        }
-        else{return}
+        const response=await axios.delete(`${import.meta.env.VITE_API_URL}/api/deletefrombd/${idToDelete}`,{headers:{Authorization:`Bearer ${localStorage.getItem('token')}`}})
+        requests.value=requests.value.filter(r=>r.id!==idToDelete)
+        toast.info('Заявка удалена.')
     }catch(error){
         console.error(error)
-    }
+        loadRequests(filter.value)
+        toast.error('Ошибка при удалении')
+    }finally{deleteId.value=null}
 }
 
 const showLogs=async()=>{
@@ -225,9 +244,10 @@ const showLogs=async()=>{
     }
 }
 
-const exportCSV=async()=>{
+const exportCSV=async(type:'requests'|'logs')=>{
     try{
         const response=await axios.get(`${import.meta.env.VITE_API_URL}/api/export`,{
+            params:{type},
             headers:{Authorization:`Bearer ${localStorage.getItem('token')}`},
             responseType:'blob'
         })
@@ -235,12 +255,12 @@ const exportCSV=async()=>{
         const url=window.URL.createObjectURL(new Blob([response.data]))
         const link=document.createElement('a')
         link.href=url
-        link.setAttribute('download','requests.csv')
+        link.setAttribute('download',type==='logs'?'logs.csv':'requests.csv')
         document.body.appendChild(link)
         link.click()
         link.remove()
 
-        toast.success('Заявки выгружены')
+        toast.success(type==='logs'?'Логи выгружены':'Заявки выгружены')
     }catch(error){
         console.error(error)
         toast.error('Ошибка экспорта')
@@ -640,5 +660,100 @@ watch(search,()=>{
 }
 .admin-card-logs .req-contacts p:last-child{
     margin-bottom:0;
+}
+.modal-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(15, 18, 18, 0.6);
+    backdrop-filter:blur(4px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:9999;
+    padding:20px;
+}
+.modal-card{
+    background:#fff;
+    border-radius:16px;
+    padding:32px;
+    max-width:400px;
+    width:100%;
+    text-align:center;
+    box-shadow:0 20px 40px rgba(0, 0, 0, 0.2);
+}
+.modal-icon{
+    width:56px;
+    height:56px;
+    background:#fdf2f2;
+    color:#ed3434;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:0 auto 20px;
+}
+.modal-card h3{
+    margin:0 0 10px;
+    font-size:22px;
+    font-weight:600;
+    color:#252724;
+}
+.modal-card p{
+    margin:0 0 28px;
+    color:#777a73;
+    font-size:15px;
+    line-height:1.6;
+}
+.modal-actions{
+    display:flex;
+    gap:12px;
+}
+.btn-cancel{
+    flex:1;
+    padding:14px;
+    background:#f7f7f4;
+    color:#292c28;
+    border:1px solid #dedfd9;
+    border-radius:8px;
+    font-family:inherit;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    transition:background 0.1s;
+}
+.btn-cancel:hover{
+    background:#e9eae4;
+}
+.btn-danger{
+    flex:1;
+    padding:14px;
+    background:#ed3434;
+    color:#fff;
+    border:none;
+    border-radius:8px;
+    font-family:inherit;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    transition:background 0.1s;
+}
+.btn-danger:hover{
+    background:#d92f2f;
+}
+.modal-enter-active,
+.modal-leave-active{
+    transition:opacity 0.1s ease;
+}
+.modal-enter-from,
+.modal-leave-to{
+    opacity:0;
+}
+.modal-enter-active .modal-card,
+.modal-leave-active .modal-card{
+    transition:transform 0.1s ease;
+}
+.modal-enter-from .modal-card,
+.modal-leave-to .modal-card{
+    transform:translateY(20px) scale(0.95);
 }
 </style>
