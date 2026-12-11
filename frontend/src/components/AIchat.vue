@@ -15,6 +15,13 @@
                 <div class="chat-messages" ref="chatContainer">
                     <div v-for="(msg,index) in messages":key="index":class="['message',msg.role]">
                         {{msg.content}}<br>
+                        <img
+                            v-if="msg.role==='assistant'" 
+                            @click="copy(msg.content)" 
+                            class="copy-btn" 
+                            src="/copy-svgrepo-com.svg" 
+                            alt="Скопировать"
+                        />
                         <a href="/contacts" v-if="msg.role==='assistant'&&Isbtn&&index===messages.length-1" class="chat-action-btn">Оставить заявку</a>
                     </div>
                     <div v-if="isLoading" class="message assistant loading">Печатает...</div>
@@ -38,7 +45,9 @@
 <script setup lang="ts">
 import {ref,onMounted,nextTick} from 'vue'
 import axios from 'axios'
+import {useToast} from 'vue-toast-notification'
 
+const toast=useToast()
 const isOpen=ref(false)
 const isLoading=ref(false)
 const userInput=ref('')
@@ -159,6 +168,16 @@ const sendQuick=async(question:string)=>{
     sendMessage()
 }
 
+const copy=async(text:string)=>{
+    try{
+        navigator.clipboard.writeText(text)
+        toast.info('Удачно скопировано')
+    }catch(error){
+        console.error(error)
+        toast.error('Ошибка копирования.')
+    }
+}
+
 onMounted(()=>{
     const saved=localStorage.getItem('chat-history')
     if(!saved)return
@@ -169,6 +188,22 @@ onMounted(()=>{
 </script>
 
 <style scoped>
+.copy-btn{
+    width:18px;
+    height:18px;
+    cursor:pointer;
+    opacity:0.5;
+    transition:opacity 0.2s, transform 0.2s;
+    display:inline-block;
+    vertical-align:middle;
+    margin-top:8px;
+    margin-right:5px;
+    filter:brightness(0.2); 
+}
+.copy-btn:hover{
+    opacity:1;
+    transform:scale(1.1);
+}
 .quick-questions{
     display:flex;
     flex-wrap:wrap;

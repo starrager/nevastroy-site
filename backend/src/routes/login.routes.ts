@@ -26,7 +26,6 @@ const router=Router()
 *       401:
 *         description: Неверный логин или пароль
 */
-router.post('/login', login)
 router.post('/',login)
 
 export default router
