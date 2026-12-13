@@ -6,7 +6,7 @@ const prisma = new PrismaClient();
 async function main() {
   const passwordHash = await bcrypt.hash('admin123', 10);
 
-  const admin = await prisma.user.upsert({
+  const admin = await prisma.admin.upsert({
     where: { login: 'admin' }, // если в схеме email, поменяйте на email: 'admin@mail.com'
     update: {},
     create: {
