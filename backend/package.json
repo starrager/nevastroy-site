@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "node ./node_modules/tsx/dist/cli.mjs src/server.ts",
-    "test": "dotenv -e .env.test -- vitest run --reporter=verbose"
+    "test": "dotenv -e .env.test -- vitest run --reporter=verbose",
+    "seed": "ts-node seed.ts"
   },
   "keywords": [],
   "author": "",
