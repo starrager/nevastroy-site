@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "node ./node_modules/tsx/dist/cli.mjs src/server.ts",
-    "test":"dotenv -e .env.test -- vitest run"
+    "test": "dotenv -e .env.test -- vitest run --reporter=verbose"
   },
   "keywords": [],
   "author": "",
@@ -20,6 +20,7 @@
     "@types/node": "^26.6.11",
     "@types/swagger-jsdoc": "^6.0.4",
     "@types/swagger-ui-express": "^4.1.8",
+    "@vitest/ui": "^5.1.2",
     "dotenv-cli": "^11.1.0",
     "supertest": "^7.3.2",
     "tsx": "^4.23.15",

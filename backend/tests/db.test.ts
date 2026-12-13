@@ -8,7 +8,6 @@ describe('Test database',()=>{
             await prisma.$connect()
             const result=await prisma.$queryRaw`SELECT 1`
             expect(result).toBeDefined();
-            console.log('Тестовая БД подключена!')
         }finally{
             await prisma.$disconnect()
         }

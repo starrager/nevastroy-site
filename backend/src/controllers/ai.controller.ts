@@ -1,7 +1,7 @@
 import {Request,Response} from 'express'
 import {PrismaClient} from '@prisma/client'
 import {logger} from '../utils/logger'
-import {chatSchema} from '../schemas/chat.schema'
+import {chatSchema} from '../schemas/zod.schema'
 
 const prisma=new PrismaClient()
 const SYSTEM_PROMPT=`
@@ -83,13 +83,9 @@ export const sendTelegramMessage=async(text:string)=>{
 export const chatWithAI=async(req:Request,res:Response)=>{
     try{
         const result=chatSchema.safeParse(req.body)
-
-        if(!result.success){
-            return res.status(400).json({error:result.error.issues[0].message})
-        }
+        if(!result.success)return res.status(400).json({error:result.error.issues[0].message})
 
         const {message}=req.body
-
         const token=await getGigaChatToken()
 
         const fullMessage=[

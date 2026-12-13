@@ -3,12 +3,15 @@ import {Request,Response} from 'express'
 import jwt from 'jsonwebtoken'
 import {logger} from '../utils/logger'
 import  bcrypt from 'bcrypt'
+import {loginSchema} from '../schemas/zod.schema'
 
 const prisma=new PrismaClient()
 const SECRET_KEY=process.env.SECRET_KEY||'ur-secret-key'
 
 export const login=async(req:Request,res:Response)=>{
     try{
+        const result=loginSchema.safeParse(req.body)
+        if(!result.success)return res.status(400).json({error:result.error.issues[0].message})
         const {login,password}=req.body
 
         const admin=await prisma.admin.findFirst({

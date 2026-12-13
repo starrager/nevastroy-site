@@ -12,9 +12,11 @@ dotenv.config();
 const app=express();
 const PORT=process.env.PORT||5178;
 const chatLimiter=rateLimit({
-    windowMs:60*1000,
-    max:10,
-    message:{error:'Слишком много запросов. Подождите минуту.'}
+    windowMs:60*60*1000,
+    max:100,
+    message:{error:'Слишком много запросов. Подождите минуту.'},
+    // keyGenerator:(req)=>req.ip||'127.0.0.1',
+    // skip:()=>false
 })
 process.env.NODE_TLS_REJECT_UNAUTHORIZED='0'
 

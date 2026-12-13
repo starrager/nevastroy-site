@@ -1,6 +1,7 @@
 import {PrismaClient} from '@prisma/client'
 import {Request,Response} from 'express'
 import {logger} from '../utils/logger'
+import {requestSchema} from '../schemas/zod.schema'
 
 const prisma=new PrismaClient()
 const token=process.env.TELEGRAM_TOKEN
@@ -8,6 +9,8 @@ const chatId=process.env.TELEGRAM_CHAT_ID
 
 export const addtodatabase=async(req:Request,res:Response)=>{
     try{
+        const result=requestSchema.safeParse(req.body)
+        if(!result.success)return res.status(400).json({error:result.error.issues[0].message})
         const {name,phone,email,message}=req.body
 
         if(!name||!phone||!email||!message)return res.status(201).json({error:'Не хватает данных'})

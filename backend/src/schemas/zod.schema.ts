@@ -6,7 +6,7 @@ export const chatSchema=z.object({
 })
 
 export const loginSchema=z.object({
-    name:z.string().min(1,'Введите логин'),
+    login:z.string().min(1,'Введите логин'),
     password:z.string().min(1,'Введите пароль')
 })
 
