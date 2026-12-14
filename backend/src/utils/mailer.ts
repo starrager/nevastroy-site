@@ -1,6 +1,8 @@
 import nodemailer from "nodemailer"
 import dotenv from 'dotenv'
-import {logger} from '../utils/logger'
+import {Resend} from "resend"
+
+const resend=new Resend(process.env.RESEND_API_KEY)
 
 dotenv.config()
 
@@ -16,7 +18,7 @@ const transporter=nodemailer.createTransport({
 
 export const sendAutoReply=async(email:string,name:string)=>{
     try{
-        await transporter.sendMail({
+        await resend.emails.send({
             from:`"НЕВАСТРОЙ" <${process.env.SMTP_USER}>`,
             to:email,
             subject:'Ваша заявка принята',
