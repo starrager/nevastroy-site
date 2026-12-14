@@ -18,7 +18,7 @@ export const addtodatabase=async(req:Request,res:Response)=>{
 
         const bd=await prisma.request.create({data:{name,phone,email,message}})
 
-        sendAutoReply(bd.email,name)
+        await sendAutoReply(bd.email,name)
         
         if(token&&chatId){
             const text=`🔔 Новая заявка!
