@@ -68,4 +68,16 @@ router.beforeEach((to,_from)=>{
     if(to.meta.requiresAuth&&!token)return '/login'
 })
 
+router.afterEach((to,from)=>{
+    setTimeout(()=>{
+        const w=window as any;
+        if(w.ym&&typeof w.ym==='function'){
+            w.ym(115056748,'hit',to.fullPath,{
+                title:document.title,
+                referer:from.fullPath
+            });
+        }
+    },100);
+});
+
 export default router

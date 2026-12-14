@@ -103,7 +103,8 @@ import Footer from '../components/Footer.vue'
 
 import {ref} from 'vue'
 import axios from 'axios'
-import { useToast } from 'vue-toastification'
+import {useToast} from 'vue-toastification'
+import emailjs from '@emailjs/browser'
 
 const name=ref('')
 const email=ref('')
@@ -122,6 +123,20 @@ const submit=async()=>{
         const response=await axios.post(`${import.meta.env.VITE_API_URL}/api/add`,{
             name:name.value,email:email.value,phone:phone.value,message:message.value
         })
+
+        try{
+            await emailjs.send(
+            import.meta.env.VITE_EMAILJS_SERVICE_ID,
+            import.meta.VITE_EMAILJS_TEMPLATE_ID,
+            {
+                to_email:email.value,
+                name:name.value
+            },
+            import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+        )
+
+        console.log('Письмо отправлено!')
+        }catch(error){console.error('Ошибка отправки письма: ',error)}
 
         name.value=''
         email.value=''
