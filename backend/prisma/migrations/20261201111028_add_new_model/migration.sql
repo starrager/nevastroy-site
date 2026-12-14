@@ -1,7 +1,0 @@
--- CreateTable
-CREATE TABLE "ChatLog" (
-    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-    "question" TEXT NOT NULL,
-    "answer" TEXT NOT NULL,
-    "createdAd" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-);

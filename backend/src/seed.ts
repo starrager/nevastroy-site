@@ -1,28 +1,28 @@
-const { PrismaClient } = require('@prisma/client');
-const bcrypt = require('bcrypt');
+const {PrismaClient}=require('@prisma/client');
+const bcrypt=require('bcrypt');
 
-const prisma = new PrismaClient();
+const prisma=new PrismaClient();
 
-async function main() {
-  const passwordHash = await bcrypt.hash('admin123', 10);
+async function main(){
+    const passwordHash=await bcrypt.hash('admin',10);
 
-  const admin = await prisma.admin.upsert({
-    where: { login: 'admin' },
-    update: {},
-    create: {
-      login: 'admin',
-      password: passwordHash,
-    },
-  });
+    const admin=await prisma.admin.upsert({
+        where:{login:'admin'},
+        update:{},
+        create:{
+            login:'admin',
+            password:passwordHash,
+      },
+    });
 
-  console.log('Админ успешно создан/обновлен:', admin);
-}
+    console.log('Админ успешно создан/обновлен:',admin);
+}   
 
 main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
+    .catch((e)=>{
+        console.error(e);
+        process.exit(1);
+    })
+    .finally(async()=>{
     await prisma.$disconnect();
-  });
+});
