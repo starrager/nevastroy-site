@@ -2,7 +2,6 @@ import {PrismaClient} from '@prisma/client'
 import {Request,Response} from 'express'
 import {logger} from '../utils/logger'
 import {requestSchema} from '../schemas/zod.schema'
-import {sendAutoReply} from '../utils/mailer'
 
 const prisma=new PrismaClient()
 const token=process.env.TELEGRAM_TOKEN
@@ -18,7 +17,7 @@ export const addtodatabase=async(req:Request,res:Response)=>{
 
         const bd=await prisma.request.create({data:{name,phone,email,message}})
 
-        await sendAutoReply(bd.email,name)
+        //await sendAutoReply(bd.email,name)
         
         if(token&&chatId){
             const text=`🔔 Новая заявка!
