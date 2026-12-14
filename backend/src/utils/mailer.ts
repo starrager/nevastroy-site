@@ -30,6 +30,6 @@ export const sendAutoReply=async(email:string,name:string)=>{
         })
         console.log(`Автоответ отправлен на ${email}`)
     }catch(error){
-        logger.error('Ошибка отправки автоответа на почту: ',error)
+        console.error('Ошибка отправки автоответа на почту: ',error)
     }
 }
