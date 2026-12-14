@@ -6,6 +6,7 @@ const resend=new Resend(process.env.RESEND_API_KEY)
 
 export const sendAutoReply=async(email:string,name:string)=>{
     try{
+        console.log('🔑 RESEND KEY:',process.env.RESEND_API_KEY);
         await resend.emails.send({
             from:'onboarding@resend.dev',
             to:email,
@@ -19,6 +20,7 @@ export const sendAutoReply=async(email:string,name:string)=>{
             `
         })
         console.log(`Автоответ отправлен на ${email}`)
+        console.log('RESEND_API_KEY length:', process.env.RESEND_API_KEY?.length);
     }catch(error){
         console.error('Ошибка отправки автоответа на почту: ',error)
     }
