@@ -6,6 +6,8 @@ import {requestSchema} from '../schemas/zod.schema'
 const prisma=new PrismaClient()
 const token=process.env.TELEGRAM_TOKEN
 const chatId=process.env.TELEGRAM_CHAT_ID
+const esc=(s:string)=>
+    String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
 
 export const addtodatabase=async(req:Request,res:Response)=>{
     try{
@@ -18,15 +20,27 @@ export const addtodatabase=async(req:Request,res:Response)=>{
         const bd=await prisma.request.create({data:{name,phone,email,message,photo:photo||null}})
 
         //await sendAutoReply(bd.email,name)
-        
         if(token&&chatId){
-            const text=`🔔 Новая заявка!
-    Имя: ${name}
-    Телефон: ${phone}
-    Email: ${email}
-    Сообщение: ${message}
-    Ссылка - http://localhost:5173/adminpanel?status=new
-    `
+            const esc=(s:string)=>
+                String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+            const frontendUrl=process.env.FRONTEND_URL||'http://localhost:5173'
+            const adminUrl=`${frontendUrl}/adminpanel?status=new`
+
+            const lines=[
+                `🔔 <b>Новая заявка</b>`,
+                ``,
+                `👤 <b>Имя:</b> ${esc(name)}`,
+                `📞 <b>Телефон:</b> ${esc(phone)}`,
+                `✉️ <b>Email:</b> ${esc(email)}`,
+                ``,
+                `💬 <b>Сообщение:</b>`,
+                `${esc(message)}`,
+            ]
+
+            if(photo)lines.push(``,`🖼 <a href="${photo}">Фото к заявке</a>`)
+            lines.push(``,`🔗 <a href="${adminUrl}">Открыть в админ-панели</a>`)
+            const text=lines.join('\n')
+        
         
             try{
                 const tgResponse=await fetch(
