@@ -76,8 +76,19 @@
                                 <label>Сообщение <span>*</span></label>
                                 <textarea rows="5" v-model="message" placeholder="Ваше сообщение" required></textarea>
                             </div>
-                            <button type="submit" class="submit-btn">Отправить</button>
-                            <p class="form-note">* обязательные поля</p>
+                            <div class="form-group">
+                                <label>Фото (необязательно)</label>
+                                <input type="file" accept="image/*" @change="onFileChange" />
+                                <p v-if="uploading">Загрузка фото...</p>
+                            </div>
+                            <button type="submit" class="submit-btn":disabled="!agree">Отправить</button>
+                            <label class="consent">
+                                <input type="checkbox" v-model="agree"/>
+                                <span>
+                                    Я даю согласие на обработку персональных данных в соответствии с
+                                    <router-link to="/privacy" target="_blank">Политикой конфиденциальности</router-link>
+                                </span>
+                            </label>
                         </form>
                     </div>
                 </div>
@@ -112,16 +123,24 @@ const phone=ref('')
 const message=ref('')
 const toast=useToast()
 const showSuccess=ref(false)
+const agree=ref(false)
+const isSubmitting=ref(false)
+const photoUrl=ref<string>('')
+const uploading=ref(false)
 
 const submit=async()=>{
     try{
+        if(!agree.value)return
+        if(!isSubmitting.value)return
+        isSubmitting.value=true
+
         if(!message.value||!name.value||!email.value||!phone){
             alert('Заполните все поля!')
             return
         }
 
         const response=await axios.post(`${import.meta.env.VITE_API_URL}/api/add`,{
-            name:name.value,email:email.value,phone:phone.value,message:message.value
+            name:name.value,email:email.value,phone:phone.value,message:message.value,photo:photoUrl||null
         })
 
         try{
@@ -145,14 +164,71 @@ const submit=async()=>{
         showSuccess.value=true
 
         toast.success('Заявка отправлена')
+        agree.value=false
     }catch(error){
         console.log(error)
-    }
+    }finally{isSubmitting.value=false}
 }
 
+const onFileChange=async(e:Event)=>{
+    const file=(e.target as HTMLInputElement).files?.[0]
+    if(!file)return
+
+    uploading.value=true
+    try{
+        const formData=new FormData()
+        formData.append('image',file)
+
+        const res=await axios.post(`${import.meta.env.VITE_APP_URL}/api/upload-photo`,
+            formData,
+            {headers:{'Content-Type':'multiparm/form-data'}}
+        )
+        photoUrl.value=res.data.url
+        console.log('Фото загружено.')
+    }catch(error){
+        console.error(error)
+        toast.error('Не удалось загрузить фото.')
+    }finally{uploading.value=false}
+}
 </script>
 
 <style scoped>
+.consent{
+    display:flex;
+    align-items:flex-start;
+    gap:3px;
+    padding-top:9px;
+    font-size:14px;
+    line-height:1.5;
+    color:#777a73;
+    cursor:pointer;
+    user-select:none;
+}
+.consent input[type="checkbox"]{
+    flex-shrink:0;
+    width:18px;
+    height:18px;
+    margin-top:2px;
+    accent-color:#292c28;
+    cursor:pointer;
+}
+.consent span a{
+    color:#292c28;
+    text-decoration:underline;
+    transition:color .2s;
+}
+.consent span a:hover{
+    color:#d92f2f;
+}
+.submit-btn:disabled{
+    background:#b5b7b0;
+    color:#f7f7f4;
+    cursor:not-allowed;
+    opacity:0.7;
+}
+.submit-btn:disabled:hover{
+    background:#b5b7b0;
+}
 .container{
     width:min(1240px,calc(100% - 80px));
     margin-inline:auto;

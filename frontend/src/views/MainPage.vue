@@ -124,13 +124,18 @@
                     </p>
                 </div>
             </section>
+            <div v-if="showCookie" class="cookie-banner">
+                Мы используем cookie для аналитики. 
+                <router-link to="/privacy">Подробнее</router-link>
+                <button @click="acceptCookie">Принять</button>
+            </div>
         </main>
         <Footer></Footer>
     </div>
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import {ref,onMounted} from 'vue'
 import Header from '../components/Header.vue'
 import Footer from '../components/Footer.vue'
 
@@ -138,6 +143,7 @@ const menuOpen=ref(false)
 const scrollToTop=()=>{
     window.scrollTo({top:0,behavior:'smooth'})
 }
+const showCookie=ref(true)
 
 const services=[
     {
@@ -178,11 +184,59 @@ const projects=[
         image:'/images/mainpage/slide4.jpg'
     }
 ]
+
+const acceptCookie=()=>{
+    localStorage.setItem('cookie-accepted','true')
+    showCookie.value=false
+}
+
+onMounted(()=>{
+    showCookie.value=!localStorage.getItem('cookie-accepted')
+})
 </script>
 
 <style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
-
+.cookie-banner{
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:9999;
+    max-width:520px;
+    width:calc(100% - 40px);
+    background:#252724;
+    color:#f7f7f4;
+    padding:16px 20px;
+    border-radius:10px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.25);
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    font-size:14px;
+    line-height:1.5;
+}
+.cookie-banner a{
+    color:#ed3434;
+    text-decoration:underline;
+}
+.cookie-banner button{
+    margin-left:auto;
+    padding:8px 16px;
+    background:#ed3434;
+    color:#fff;
+    border:none;
+    border-radius:6px;
+    font-family:inherit;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    transition:background .2s;
+}
+.cookie-banner button:hover{
+    background:#d92f2f;
+}
 :root{
     font-family:'Manrope',Arial,sans-serif;
     font-size:16px;

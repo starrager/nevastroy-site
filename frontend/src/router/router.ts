@@ -9,6 +9,7 @@ import GalleryCompany from '@/views/GalleryCompany.vue'
 import ContactsCompany from '@/views/ContactsCompany.vue'
 import LoginPage from '@/views/LoginPage.vue'
 import AdminPanel from '@/views/AdminPanel.vue'
+import PrivacyPage from '@/views/PrivacyPage.vue'
 
 const router=createRouter({
     history:createWebHistory(import.meta.env.BASE_URL),
@@ -48,6 +49,10 @@ const router=createRouter({
         {
             path:'/login',
             component:LoginPage
+        },
+        {
+            path:'/privacy',
+            component:PrivacyPage
         },
         {
             path:'/adminpanel',
