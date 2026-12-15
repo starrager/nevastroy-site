@@ -77,11 +77,33 @@
                                 <textarea rows="5" v-model="message" placeholder="Ваше сообщение" required></textarea>
                             </div>
                             <div class="form-group">
-                                <label>Фото (необязательно)</label>
-                                <input type="file" accept="image/*" @change="onFileChange" />
-                                <p v-if="uploading">Загрузка фото...</p>
-                            </div>
-                            <button type="submit" class="submit-btn":disabled="!agree">Отправить</button>
+                                    <label>Фото (необязательно)</label>
+                                    <label class="photo-upload":class="{'has-file':!!photoUrl,'is-loading':uploading }">
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            @change="onFileChange"
+                                            class="photo-input"
+                                        />
+                                    
+                                        <template v-if="!photoUrl&&!uploading">
+                                            <span class="photo-icon">⬆</span>
+                                            <span class="photo-title">Нажмите, чтобы загрузить фото</span>
+                                            <span class="photo-hint">JPG, PNG, WEBP · до 30 MB</span>
+                                        </template>
+                                    
+                                        <template v-if="uploading">
+                                            <span class="photo-spinner"></span>
+                                            <span class="photo-title">Загрузка...</span>
+                                        </template>
+                                    
+                                        <template v-if="photoUrl&&!uploading">
+                                            <img :src="photoUrl" alt="Превью" class="photo-preview" />
+                                            <span class="photo-change">Заменить фото</span>
+                                        </template>
+                                    </label>
+                                </div>
+                            <button type="submit" class="submit-btn":disabled="!agree||isSubmitting">{{isSubmitting?'Отправка...':'Отправить'}}</button>
                             <label class="consent">
                                 <input type="checkbox" v-model="agree"/>
                                 <span>
@@ -131,20 +153,20 @@ const uploading=ref(false)
 const submit=async()=>{
     try{
         if(!agree.value)return
-        if(!isSubmitting.value)return
+        if(isSubmitting.value)return
         isSubmitting.value=true
 
-        if(!message.value||!name.value||!email.value||!phone){
+        if(!message.value||!name.value||!email.value||!phone.value){
             alert('Заполните все поля!')
             return
         }
 
         const response=await axios.post(`${import.meta.env.VITE_API_URL}/api/add`,{
-            name:name.value,email:email.value,phone:phone.value,message:message.value,photo:photoUrl||null
+            name:name.value,email:email.value,phone:phone.value,message:message.value,photo:photoUrl.value?String(photoUrl.value):null
         })
 
         try{
-            await emailjs.send(
+            emailjs.send(
             import.meta.env.VITE_EMAILJS_SERVICE_ID,
             import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
             {
@@ -153,7 +175,6 @@ const submit=async()=>{
             },
             import.meta.env.VITE_EMAILJS_PUBLIC_KEY
         )
-
         console.log('Письмо отправлено!')
         }catch(error){console.error('Ошибка отправки письма: ',error)}
 
@@ -174,14 +195,19 @@ const onFileChange=async(e:Event)=>{
     const file=(e.target as HTMLInputElement).files?.[0]
     if(!file)return
 
+    if (file.size>30*1024*1024){
+        toast.error('Файл больше 10 MB. Выберите фото поменьше.')
+        return
+    }
+
     uploading.value=true
     try{
         const formData=new FormData()
         formData.append('image',file)
 
-        const res=await axios.post(`${import.meta.env.VITE_APP_URL}/api/upload-photo`,
+        const res=await axios.post(`${import.meta.env.VITE_API_URL}/api/upload-photo`,
             formData,
-            {headers:{'Content-Type':'multiparm/form-data'}}
+            {headers:{'Content-Type':'multipart/form-data'}}
         )
         photoUrl.value=res.data.url
         console.log('Фото загружено.')
@@ -193,6 +219,85 @@ const onFileChange=async(e:Event)=>{
 </script>
 
 <style scoped>
+.photo-upload{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    min-height:140px;
+    padding:20px;
+    border:1px dashed #c8c9c2;
+    background:#fafaf7;
+    color:#777a73;
+    font-family:inherit;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .2s,background .2s;
+}
+.photo-upload:hover{
+    border-color:#292c28;
+    background:#f2f2ec;
+}
+.photo-upload.has-file{
+    padding:10px;
+    border-style:solid;
+    border-color:#292c28;
+    background:#fff;
+}
+.photo-upload.is-loading{
+    cursor:wait;
+    pointer-events:none;
+    opacity:.7;
+}
+.photo-input{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    opacity:0;
+    cursor:pointer;
+}
+.photo-icon{
+    font-size:22px;
+    color:#292c28;
+    line-height:1;
+}
+.photo-title{
+    font-size:14px;
+    font-weight:700;
+    color:#292c28;
+}
+.photo-hint{
+    font-size:12px;
+    color:#999c92;
+}
+.photo-preview{
+    max-width:100%;
+    max-height:220px;
+    object-fit:contain;
+    display:block;
+    border-radius:4px;
+}
+.photo-change{
+    margin-top:6px;
+    font-size:12px;
+    font-weight:700;
+    color:#777a73;
+    text-decoration:underline;
+}
+.photo-spinner{
+    width:24px;
+    height:24px;
+    border:2px solid #dedfd9;
+    border-top-color:#292c28;
+    border-radius:50%;
+    animation:spin .8s linear infinite;
+}
+@keyframes spin{
+    to{transform:rotate(360deg);}
+}
 .consent{
     display:flex;
     align-items:flex-start;

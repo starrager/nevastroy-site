@@ -21,10 +21,12 @@ export const addtodatabase=async(req:Request,res:Response)=>{
         
         if(token&&chatId){
             const text=`🔔 Новая заявка!
-        Имя: ${name}
-        Телефон: ${phone}
-        Email: ${email}
-        Сообщение: ${message}`
+    Имя: ${name}
+    Телефон: ${phone}
+    Email: ${email}
+    Сообщение: ${message}
+    Ссылка - http://localhost:5173/adminpanel?status=new
+    `
         
             try{
                 const tgResponse=await fetch(

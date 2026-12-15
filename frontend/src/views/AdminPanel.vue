@@ -10,7 +10,10 @@
 						<span class="page-kicker">07 / АДМИН-ПАНЕЛЬ</span>
 						<h1>Заявки<span>.</span></h1>
 					</div>
-					<button @click="logout" class="logout-btn">Выйти</button>
+                    <div class="header-actions">
+                        <router-link class="main-btn" to="/">MainPage</router-link>
+                        <button @click="logout" class="logout-btn">Выйти</button>
+                    </div>
 				</div>
 			</section>
 
@@ -32,7 +35,7 @@
                         </template>
 
                         <button @click="showLogs()" class="btn-logs">
-                            {{ requestsOrLogs ? 'Заявки' : 'Logs' }}
+                            {{requestsOrLogs?'Заявки':'Logs'}}
                         </button>
 					</div>
 
@@ -508,6 +511,19 @@ watch(search,()=>{
     background:var(--adm-accent);
     border-color:var(--adm-accent);
 }
+.main-btn{
+    padding:12px 24px;
+    background:transparent;
+    border:1px solid rgba(255,255,255,0.3);
+    color:#fff;
+    font-family:inherit;
+    font-size:14px;
+    cursor:pointer;
+    transition:all .2s;
+}
+.main-btn:hover{
+    border-color:var(--adm-bg);
+}
 .inner-section{
     padding:50px 0 80px;
 }
@@ -588,6 +604,11 @@ watch(search,()=>{
     font-size:12px;
     color:var(--adm-muted);
     font-weight:700;
+}
+.header-actions{
+    display:flex;
+    align-items:center;
+    gap:12px;
 }
 .btn-delete{
     background:transparent;

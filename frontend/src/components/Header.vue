@@ -12,7 +12,9 @@
         <div class="container header-inner">
             <a class="brand" href="#" aria-label="Главная страница">
                 <span class="brand-logo">
-                    <router-link to="/"><img src="@/assets/logo2.png" alt="НЕВАСТРОЙ"></router-link>
+                    <router-link to="/" @click.prevent="onLogoClick">
+                        <img src="@/assets/logo2.png" alt="НЕВАСТРОЙ"/>
+                    </router-link>
                 </span>
             </a>
             <nav class="desktop-nav" aria-label="Основная навигация">
@@ -46,7 +48,24 @@
 
 <script setup lang="ts">
 import {ref} from 'vue'
+import {useRouter} from 'vue-router'
+
+const router=useRouter()
+let taps=0
+let timer:number|null=null
 const menuOpen=ref(false)
+
+const onLogoClick=()=>{
+    taps++
+    if(timer)clearTimeout(timer)
+    timer=window.setTimeout(()=>{taps=0},1500)
+
+    if(taps>=5){
+        taps=0
+        if(timer)clearTimeout(timer)
+        router.push('/adminpanel')
+    }
+}
 </script>
 
 <style scoped>
