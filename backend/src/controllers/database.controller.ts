@@ -11,11 +11,11 @@ export const addtodatabase=async(req:Request,res:Response)=>{
     try{
         const result=requestSchema.safeParse(req.body)
         if(!result.success)return res.status(400).json({error:result.error.issues[0].message})
-        const {name,phone,email,message}=req.body
+        const {name,phone,email,message,photo}=req.body
 
         if(!name||!phone||!email||!message)return res.status(201).json({error:'Не хватает данных'})
 
-        const bd=await prisma.request.create({data:{name,phone,email,message}})
+        const bd=await prisma.request.create({data:{name,phone,email,message,photo:photo||null}})
 
         //await sendAutoReply(bd.email,name)
         

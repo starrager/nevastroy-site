@@ -14,5 +14,6 @@ export const requestSchema=z.object({
     name:z.string().min(1,'Введите имя'),
     email:z.string().min(1,'Введите email'),
     phone:z.string().min(1,'Введите номер телефона'),
+    photo:z.string().url().optional().or(z.literal('')).or(z.null()),
     message:z.string().min(1,'Введите сообщение').max(500,'Сообщение слишком длинное.')
 })

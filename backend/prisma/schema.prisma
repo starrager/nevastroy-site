@@ -13,10 +13,14 @@ model Request {
     email     String
     phone     String
     message   String
+    photo     String?
     status    String   @default("new")
     comment   String?
     createdAt DateTime @default(now())
     updatedAt DateTime @updatedAt
+
+    @@index([status])
+    @@index([createdAt])
 }
 
 model Admin {
