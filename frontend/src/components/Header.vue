@@ -1,13 +1,19 @@
 <template>
     <div class="topbar">
-        <div class="container topbar-inner">
-            <span>Качество, которому доверяют!</span>
-            <div class="topbar-right">
-                <span>Республика Татарстан</span>
-                <a href="mailto:nevastroy.by@gmail.com">nevastroy.by@gmail.com</a>
-            </div>
+    <div class="container topbar-inner">
+        <div class="topbar-left">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            <span>Качество, которому доверяют</span>
+        </div>
+        <div class="topbar-right">
+            <span>Казань · Татарстан</span>
+            <a href="mailto:nevastroy.by@gmail.com" class="topbar-mail">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                nevastroy.by@gmail.com
+            </a>
         </div>
     </div>
+</div>
     <header class="header">
         <div class="container header-inner">
             <a class="brand" href="#" aria-label="Главная страница">
@@ -74,45 +80,59 @@ const onLogoClick=()=>{
     margin-inline:auto;
 }
 .topbar{
-    background:#171d1f;
-    color:#e6e7e1;
+    background:#111617;
+    color:#aab0a6;
     font-size:13px;
-    letter-spacing:0.04em;
-    min-height:34px;
-    padding:5px 0;
+    letter-spacing:.04em;
+    border-bottom:1px solid rgba(255,255,255,.06);
 }
-.topbar-inner,
-.topbar-right{
+.topbar-inner{
     display:flex;
     align-items:center;
     justify-content:space-between;
+    min-height:42px;
 }
-.topbar-inner{
-    min-height:34px;
-    gap:20px;
-}
+.topbar-left,
 .topbar-right{
-    gap:28px;
+    display:flex;
+    align-items:center;
+    gap:10px;
 }
-.topbar a{
+.topbar-left svg{
+    color:#ed3434;
+    width:17px;
+    height:17px;
+}
+.topbar-mail{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
     color:#fff;
     text-decoration:none;
+    padding:5px 11px;
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:999px;
+    transition:border-color .2s,color .2s;
+}
+.topbar-mail:hover{
+    border-color:#ed3434;
+    color:#ed3434;
 }
 .header{
     position:relative;
-    z-index:10;
+    z-index:100;
     background:#252c2e;
     color:#f7f7f4;
     border-bottom:1px solid rgba(255,255,255,.12);
     box-shadow:0 8px 24px rgba(0,0,0,.13);
 }
 .header-inner{
-    min-height:104px;
+    min-height:100px;
     display:flex;
     align-items:center;
     justify-content:space-between;
-    gap:20px;
-    padding-block:12px;
+    gap:24px;
+    padding-block:10px;
 }
 .brand{
     display:inline-flex;
@@ -125,29 +145,31 @@ const onLogoClick=()=>{
     align-items:center;
 }
 .brand-logo img{
-    width:200px;
-    max-height:90px;
+    display:block;
+    width:190px;
+    max-height:85px;
     object-fit:contain;
 }
 .desktop-nav{
     display:flex;
     align-items:center;
     justify-content:center;
-    gap:clamp(8px, 1.2vw, 18px);
-    flex-wrap:nowrap;
+    gap:clamp(8px,1vw,15px);
     flex:1;
+    flex-wrap:nowrap;
 }
 .desktop-nav a{
-    color:#f4f5f1;
-    font-size:17px;
-    font-weight:600;
-    transition:color 0.2s ease;
-    text-decoration:none;
     position:relative;
-    padding-bottom:4px;
+    padding-bottom:5px;
+    color:#f4f5f1;
+    font-size:14px;
+    font-weight:600;
+    text-decoration:none;
     white-space:nowrap;
+    transition:color .2s ease;
 }
-.desktop-nav a:hover{
+.desktop-nav a:hover,
+.desktop-nav a.router-link-active{
     color:#ed3434;
 }
 .desktop-nav a::after{
@@ -160,37 +182,34 @@ const onLogoClick=()=>{
     background:#ed3434;
     transform:scaleX(0);
     transform-origin:right;
-    transition:transform 0.3s ease;
+    transition:transform .3s ease;
 }
 .desktop-nav a:hover::after,
 .desktop-nav a.router-link-active::after{
     transform:scaleX(1);
     transform-origin:left;
 }
-.desktop-nav a.router-link-active{
-    color:#ed3434;
-}
 .header-contact{
     display:flex;
     flex-direction:column;
     align-items:flex-end;
-    gap:4px;
+    gap:5px;
     flex-shrink:0;
 }
 .phone{
     color:#f4f5f1;
-    font-size:15px;
+    font-size:14px;
     font-weight:600;
-    transition:color 0.2s ease;
     text-decoration:none;
     white-space:nowrap;
+    transition:color .2s;
 }
 .phone:hover{
     color:#ed3434;
 }
 .header-cta{
     color:#d7d9d3;
-    font-size:13px;
+    font-size:12px;
     text-decoration:none;
     white-space:nowrap;
 }
@@ -202,48 +221,68 @@ const onLogoClick=()=>{
 .mobile-nav{
     display:none;
 }
-@media (max-width:1100px){
-    .brand-logo img{
-        width:160px;
-    }
-    .desktop-nav a{
-        font-size:13px;
-    }
-    .phone{
-        font-size:13px;
-    }
-}
-@media (max-width:1000px){
+@media (max-width:1200px){
     .container{
         width:calc(100% - 48px);
     }
     .header-inner{
-        min-height:88px;
         gap:15px;
     }
+    .brand-logo img{
+        width:155px;
+    }
     .desktop-nav{
-        gap:10px;
+        gap:9px;
     }
     .desktop-nav a{
-        font-size:12px;
+        font-size:11px;
     }
     .phone{
         font-size:12px;
     }
     .header-cta{
+        font-size:10px;
+    }
+}
+@media (max-width:1000px){
+    .header-inner{
+        min-height:82px;
+    }
+    .brand-logo img{
+        width:145px;
+    }
+    .desktop-nav{
+        gap:7px;
+    }
+    .desktop-nav a{
+        font-size:10px;
+    }
+    .header-contact{
+        gap:3px;
+    }
+    .phone{
         font-size:11px;
+    }
+    .header-cta{
+        font-size:9px;
     }
 }
 @media (max-width:760px){
     .container{
-        width:calc(100% - 40px);
+        width:calc(100% - 36px);
     }
     .topbar-inner{
-        min-height:33px;
+        min-height:35px;
     }
-    .topbar-inner>span{
-        max-width:60%;
-        font-size:12px;
+    .topbar{
+        font-size:10px;
+        letter-spacing:.02em;
+    }
+    .topbar-left{
+        gap:6px;
+    }
+    .topbar-left svg{
+        display:none;
     }
     .topbar-right{
         gap:0;
@@ -251,68 +290,123 @@ const onLogoClick=()=>{
     .topbar-right>span{
         display:none;
     }
-    .topbar,
-    .topbar a{
-        font-size:12px;
+    .topbar-mail{
+        padding:3px 7px;
+        font-size:10px;
+        gap:5px;
+    }
+    .topbar-mail svg{
+        width:11px;
+        height:11px;
     }
     .header-inner{
-        min-height:76px;
+        min-height:72px;
+        gap:12px;
     }
     .desktop-nav,
     .header-contact{
         display:none;
     }
+    .brand-logo img{
+        width:145px;
+        max-height:55px;
+    }
     .menu-toggle{
-        width:42px;
-        height:42px;
+        width:44px;
+        height:44px;
         display:flex;
+        flex-shrink:0;
         flex-direction:column;
         align-items:center;
         justify-content:center;
-        gap:6px;
-        border:1px solid rgba(255,255,255,.35);
+        gap:7px;
+        border:1px solid rgba(255,255,255,.3);
+        border-radius:3px;
         background:transparent;
         cursor:pointer;
+        transition:border-color .2s;
+    }
+    .menu-toggle:hover{
+        border-color:#ed3434;
     }
     .menu-toggle span{
-        width:17px;
-        height:1px;
+        width:19px;
+        height:2px;
         background:#fff;
+        border-radius:2px;
+        transition:transform .2s;
     }
     .mobile-nav{
         display:flex;
         flex-direction:column;
-        gap:0;
-        padding:4px 20px 18px;
+        padding:8px 22px 20px;
         background:#252c2e;
-        color:#fff;
-        border-top:1px solid rgba(255,255,255,.14);
+        border-top:1px solid rgba(255,255,255,.12);
     }
     .mobile-nav a{
-        padding:13px 0;
-        border-bottom:1px solid rgba(255,255,255,.14);
-        font-size:16px;
+        display:flex;
+        align-items:center;
+        min-height:48px;
+        padding:12px 0;
+        border-bottom:1px solid rgba(255,255,255,.1);
+        color:#f4f5f1;
+        font-size:14px;
+        font-weight:500;
         text-decoration:none;
-        color:#fff;
+        transition:color .2s;
     }
-    .brand-logo img{
-        width:140px;
-        max-height:52px;
+    .mobile-nav a:hover,
+    .mobile-nav a:active{
+        color:#ed3434;
+    }
+    .mobile-nav a:last-child{
+        margin-top:10px;
+        padding:13px 15px;
+        min-height:46px;
+        justify-content:center;
+        border:1px solid rgba(237,52,52,.5);
+        color:#fff;
+        font-weight:700;
     }
 }
 @media (max-width:420px){
     .container{
-        width:calc(100% - 32px);
+        width:calc(100% - 28px);
     }
-    .topbar-inner>span{
-        max-width:58%;
-        font-size:10px;
+    .topbar-inner{
+        min-height:33px;
+    }
+    .topbar-left{
+        font-size:9px;
+    }
+    .topbar-mail{
+        font-size:9px;
+        padding:3px 5px;
     }
     .header-inner{
-        min-height:70px;
+        min-height:66px;
     }
     .brand-logo img{
         width:130px;
+        max-height:48px;
+    }
+    .menu-toggle{
+        width:41px;
+        height:41px;
+    }
+    .mobile-nav{
+        padding-inline:16px;
+    }
+}
+@media (max-width:350px){
+    .topbar-left{
+        font-size:8px;
+    }
+    .topbar-mail{
+        font-size:8px;
+    }
+    .brand-logo img{
+        width:120px;
     }
 }
 </style>
