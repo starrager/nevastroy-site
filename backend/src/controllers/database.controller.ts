@@ -169,3 +169,13 @@ export const exportToCSV=async(req:Request,res:Response)=>{
         res.status(501).json({error:'Ошибка экспорта'})
     }
 }
+
+export const pingDatabase=async(_req:Request,res:Response)=>{
+    try{
+        await prisma.$queryRaw`SELECT 1`
+        res.json({ok:true})
+    }catch(error:any){
+        console.error('PING ERROR:',error?.message||String(error))
+        res.status(500).json({ok:false,error:error?.message||String(error)})
+    }
+}

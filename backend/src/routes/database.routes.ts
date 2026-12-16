@@ -1,5 +1,5 @@
 import {Router} from 'express'
-import {addtodatabase,getfromdatabase,deletefromdatabase,changestatus,getLogsToAdminPanel,exportToCSV} from '../controllers/database.controller'
+import {addtodatabase,getfromdatabase,deletefromdatabase,changestatus,getLogsToAdminPanel,exportToCSV,pingDatabase} from '../controllers/database.controller'
 import {chatWithAI} from '../controllers/ai.controller'
 import {middleware} from '../middleware/middleware'
 import multer from 'multer'
@@ -8,15 +8,61 @@ import {uploadPhoto} from '../controllers/upload.controller'
 const router=Router()
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:30*1024*1024}})
 
-router.get('/ping',async(_req,res)=>{
-    try{
-        await prisma.$queryRaw`SELECT 1`
-        res.json({ok:true})
-    }catch{
-        res.status(500).json({ok:false})
-    }
-})
 
+/**
+* @swagger
+* /api/ping:
+*   get:
+*     summary: Проверка доступности БД (keep-alive)
+*     tags: [Служебные]
+*     responses:
+*       200:
+*         description: БД доступна
+*         content:
+*           application/json:
+*             schema:
+*               type: object
+*               properties:
+*                 ok:
+*                   type: boolean
+*                   example: true
+*       500:
+*         description: БД недоступна
+*/
+router.get('/ping',pingDatabase)
+
+/**
+* @swagger
+* /api/upload-photo:
+*   post:
+*     summary: Загрузить фото к заявке
+*     tags: [Заявки]
+*     requestBody:
+*       required: true
+*       content:
+*         multipart/form-data:
+*           schema:
+*             type: object
+*             properties:
+*               image:
+*                 type: string
+*                 format: binary
+*     responses:
+*       200:
+*         description: Фото загружено, возвращён URL
+*         content:
+*           application/json:
+*             schema:
+*               type: object
+*               properties:
+*                 url:
+*                   type: string
+*                   example: https://i.ibb.co/.../request.png
+*       400:
+*         description: Файл не передан
+*       500:
+*         description: Ошибка загрузки в imgBB
+*/
 router.post('/upload-photo',upload.single('image'),uploadPhoto)
 
 /**
