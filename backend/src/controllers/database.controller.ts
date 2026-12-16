@@ -8,6 +8,35 @@ const token=process.env.TELEGRAM_TOKEN
 const chatId=process.env.TELEGRAM_CHAT_ID
 const esc=(s:string)=>
     String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+const escAttr=(s:string)=>
+    String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+
+const sendTelegram=async(url:string,body:any,retries=2):Promise<void>=>{
+    for(let i=0;i<=retries;i++){
+        try{
+            const controller=new AbortController()
+            const timeout=setTimeout(()=>controller.abort(),8000)
+            const res=await fetch(url,{
+                method:'POST',
+                headers:{'Content-Type':'application/json'},
+                body:JSON.stringify(body),
+                signal:controller.signal
+            })
+            clearTimeout(timeout)
+            const data=await res.json()
+            if(!res.ok||!data.ok){
+                logger.error('Telegram не отправил сообщение:',data)
+            }
+            return
+        }catch(error){
+            if(i===retries){
+                logger.error('Ошибка отправки в Telegram:',error)
+            }else{
+                await new Promise(r=>setTimeout(r,1000*(i+1)))
+            }
+        }
+    }
+}
 
 export const addtodatabase=async(req:Request,res:Response)=>{
     try{
@@ -37,35 +66,13 @@ export const addtodatabase=async(req:Request,res:Response)=>{
                 `${esc(message)}`,
             ]
 
-            if(photo)lines.push(``,`🖼 <a href="${photo}">Фото к заявке</a>`)
-            lines.push(``,`🔗 <a href="${adminUrl}">Открыть в админ-панели</a>`)
+            if(photo)lines.push(``,`🖼 <a href="${escAttr(photo)}">Фото к заявке</a>`)
+            lines.push(``,`🔗 <a href="${escAttr(adminUrl)}">Открыть в админ-панели</a>`)
             const text=lines.join('\n')
-        
-        
-            try{
-                const tgResponse=await fetch(
-                    `https://api.telegram.org/bot${token}/sendMessage`,
-                    {
-                        method:'POST',
-                        headers:{
-                            'Content-Type':'application/json'
-                        },
-                        body:JSON.stringify({
-                            chat_id:chatId,
-                            text:text
-                        })
-                    }
-                )
-        
-                const tgData=await tgResponse.json()
-        
-                if (!tgResponse.ok||!tgData.ok){
-                    logger.error('Telegram не отправил сообщение:',tgData)
-                }
-        
-            }catch(error){
-                logger.error('Ошибка отправки в Telegram:',error)
-            }
+            await sendTelegram(
+                `https://api.telegram.org/bot${token}/sendMessage`,
+                {chat_id:chatId,text,parse_mode:'HTML'}
+            )
         }
 
         res.status(201).json(bd)

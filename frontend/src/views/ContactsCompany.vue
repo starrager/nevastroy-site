@@ -66,18 +66,18 @@
                             </div>
                             <div class="form-group">
                                 <label>E-mail <span>*</span></label>
-                                <input type="text" v-model="email" placeholder="Ваш E-mail" required>
+                                <input type="email" v-model="email" placeholder="Ваш E-mail" required>
                             </div>
                             <div class="form-group">
                                 <label>Телефон</label>
-                                <input type="tel" v-model="phone" placeholder="Ваш телефон" required>
+                                <input type="phone" v-model="phone" placeholder="Ваш телефон" required>
                             </div>
                             <div class="form-group">
                                 <label>Сообщение <span>*</span></label>
                                 <textarea rows="5" v-model="message" placeholder="Ваше сообщение" required></textarea>
                             </div>
                             <div class="form-group">
-                                    <label>Фото (необязательно)</label>
+                                    <label>Фото объекта (необязательно)</label>
                                     <label class="photo-upload":class="{'has-file':!!photoUrl,'is-loading':uploading }">
                                         <input
                                             type="file"

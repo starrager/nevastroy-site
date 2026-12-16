@@ -8,6 +8,14 @@ import {uploadPhoto} from '../controllers/upload.controller'
 const router=Router()
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:30*1024*1024}})
 
+router.get('/ping',async(_req,res)=>{
+    try{
+        await prisma.$queryRaw`SELECT 1`
+        res.json({ok:true})
+    }catch{
+        res.status(500).json({ok:false})
+    }
+})
 
 router.post('/upload-photo',upload.single('image'),uploadPhoto)
 
