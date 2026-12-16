@@ -37,16 +37,20 @@
                 <a class="phone" href="tel:+79999999999">+7 999 999-99-99</a>
                 <a class="header-cta">Обсудить проект <span>↗</span></a>
             </div>
-            <button class="menu-toggle" type="button" :aria-expanded="menuOpen" aria-label="Открыть меню" @click="menuOpen=!menuOpen">
+            <button class="menu-toggle":class="{'is-open':menuOpen}" type="button" :aria-expanded="menuOpen" aria-label="Открыть меню" @click="menuOpen=!menuOpen">
                 <span></span>
                 <span></span>
             </button>
         </div>
         <nav v-if="menuOpen" class="mobile-nav" aria-label="Мобильная навигация">
-            <a href="#about" @click="menuOpen=false">О компании</a>
-            <a href="#services" @click="menuOpen=false">Услуги</a>
-            <a href="#projects" @click="menuOpen=false">Объекты</a>
-            <a href="#contacts" @click="menuOpen=false">Контакты</a>
+            <router-link to="/" @click="menuOpen=false">Главная</router-link>
+            <router-link to="/aboutus" @click="menuOpen=false">О компании</router-link>
+            <router-link to="/ourobjects" @click="menuOpen=false">Объекты</router-link>
+            <router-link to="/ourcertificates" @click="menuOpen=false">Сертификаты</router-link>
+            <router-link to="/ourservices" @click="menuOpen=false">Услуги</router-link>
+            <router-link to="/technic" @click="menuOpen=false">Наша техника</router-link>
+            <router-link to="/gallery" @click="menuOpen=false">Галерея</router-link>
+            <router-link to="/contacts" @click="menuOpen=false">Контакты</router-link>
             <a href="tel:+79999999999">+7 999 999-99-99</a>
         </nav>
     </header>
@@ -75,6 +79,12 @@ const onLogoClick=()=>{
 </script>
 
 <style scoped>
+.menu-toggle.is-open span:nth-child(1){
+    transform:translateY(4.5px) rotate(45deg);
+}
+.menu-toggle.is-open span:nth-child(2){
+    transform:translateY(-4.5px) rotate(-45deg);
+}
 .container{
     width:min(1240px,calc(100% - 80px));
     margin-inline:auto;

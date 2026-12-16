@@ -136,4 +136,17 @@ p{
     margin-top:15px;
     text-align:center;
 }
+@media(max-width:760px){
+	.auth-wrapper{padding:24px 16px;}
+	.auth-box{padding:32px 22px;}
+	h1{font-size:30px;}
+	p{font-size:14px;margin-bottom:22px;}
+	.form-group input{padding:12px 14px;font-size:14px;}
+	.submit-btn{padding:14px;font-size:14px;}
+}
+@media(max-width:420px){
+	.auth-box{padding:26px 18px;}
+	h1{font-size:26px;}
+	.page-kicker{font-size:11px;}
+}
 </style>

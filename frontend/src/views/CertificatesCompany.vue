@@ -64,10 +64,7 @@ const certificates=[
 </script>
 
 <style scoped>
-.img{
-    width:400px;
-    height:500px;
-}
+.img{width:100%;height:auto;display:block;object-fit:cover;}
 .inner-page{
 	background:#f7f7f4;
 	color:#252724;
@@ -528,5 +525,30 @@ const certificates=[
 		padding:9px 11px;
 		font-size:12px;
 	}
+}
+@media(max-width:1000px){
+	.container{width:calc(100% - 48px);}
+	.certificate-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
+	.img{width:100%;height:auto;}
+}
+@media(max-width:760px){
+	.container{width:calc(100% - 40px);}
+	.inner-hero{padding-top:65px;}
+	.inner-hero h1{font-size:48px;}
+	.inner-hero p{font-size:16px;}
+	.inner-section{padding:48px 0 55px;}
+	.page-heading{font-size:11px;gap:12px;}
+	.certificate-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+	.certificate-info h2{font-size:17px;}
+	.certificate-label{right:10px;bottom:10px;font-size:9px;}
+}
+@media(max-width:420px){
+	.container{width:calc(100% - 32px);}
+	.inner-hero h1{font-size:41px;}
+	.inner-hero p{font-size:15px;}
+	.page-heading{font-size:10px;}
+	.certificate-grid{grid-template-columns:1fr;gap:20px;}
+	.certificate-info h2{font-size:18px;}
+	.objects-note{font-size:12px;}
 }
 </style>

@@ -32,8 +32,8 @@
 				</div>
 			</section>
 		</main>
+	    <Footer></Footer>
 	</div>
-	<Footer></Footer>
 </template>
 
 <script setup lang="ts">
@@ -383,5 +383,41 @@ const getImageUrl=(name:any)=>{
     .page-heading{
         font-size:10px;
     }
+}
+@media(max-width:1000px){
+	.container{width:calc(100% - 48px);}
+	.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px;}
+	.gallery-image{height:240px;}
+}
+@media(max-width:760px){
+	.container{width:calc(100% - 40px);}
+	.inner-hero{padding-top:65px;}
+	.inner-hero h1{font-size:48px;}
+	.inner-hero p{font-size:16px;}
+	.page-breadcrumb{margin-top:40px;}
+	.inner-section{padding:48px 0 55px;}
+	.page-heading{font-size:11px;gap:12px;}
+	.gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;}
+	.gallery-image{height:190px;}
+	.gallery-info{padding:12px 2px;}
+	.gallery-info h2{font-size:16px;line-height:1.35;}
+	.lightbox{padding:40px 16px;}
+	.lightbox-content img{max-height:70vh;}
+	.lightbox-close{top:10px;right:14px;font-size:34px;}
+	.lightbox-arrow{font-size:38px;}
+	.lightbox-arrow.prev{left:6px;}
+	.lightbox-arrow.next{right:6px;}
+	.lightbox-info h2{font-size:17px;}
+}
+@media(max-width:520px){
+	.gallery-grid{grid-template-columns:1fr;gap:20px;}
+	.gallery-image{height:230px;}
+}
+@media(max-width:420px){
+	.container{width:calc(100% - 32px);}
+	.inner-hero h1{font-size:41px;}
+	.inner-hero p{font-size:15px;}
+	.page-heading{font-size:10px;}
+	.gallery-image{height:210px;}
 }
 </style>

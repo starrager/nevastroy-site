@@ -180,216 +180,54 @@ onMounted(()=>{
 </script>
 
 <style scoped>
-.inner-page{
-	background:#f7f7f4;
-	color:#252724;
-	min-height:100vh;
-}
-.inner-hero{
-	background:#252c2e;
-	color:#fff;
-	padding:88px 0 36px;
-}
-.inner-hero .page-kicker{
-	font-size:13px;
-	letter-spacing:.14em;
-	color:#c5c8c0;
-	font-weight:700;
-}
-.inner-hero h1{
-	margin:34px 0 18px;
-	font-size:clamp(48px,6vw,76px);
-	font-weight:500;
-	letter-spacing:-.06em;
-	line-height:1.05;
-}
-.inner-hero h1 span,
-.inner-cta h2 span{
-	color:#ed3434;
-}
-.inner-hero p{
-	max-width:570px;
-	color:#d1d3cd;
-	font-size:18px;
-	line-height:1.8;
-}
-.page-breadcrumb{
-	margin-top:65px;
-	padding-top:18px;
-	border-top:1px solid rgba(255,255,255,.2);
-	font-size:13px;
-	color:#b8bbb3;
-}
-.inner-section{
-	padding:65px 0 80px;
-}
-.year-block{
-	margin-bottom:80px;
-}
-.year-block:last-child{
-	margin-bottom:0;
-}
-.year-header{
-	margin-bottom:30px;
-	border-bottom:1px solid #dedfd9;
-	padding-bottom:15px;
-}
-.year-header h2{
-	margin:0;
-	font-size:36px;
-	font-weight:500;
-	letter-spacing:-.04em;
-	color:#252724;
-}
-.year-content{
-	display:grid;
-	grid-template-columns:340px 1fr;
-	gap:50px;
-	align-items:start;
-}
-.year-text ul{
-	list-style:none;
-	padding:0;
-	margin:0;
-}
-.year-text li{
-	position:relative;
-	padding-left:20px;
-	margin-bottom:15px;
-	font-size:15px;
-	line-height:1.7;
-	color:#525550;
-}
-.year-text li::before{
-	content:"•";
-	position:absolute;
-	left:0;
-	top:0;
-	color:#d92f2f;
-	font-size:18px;
-	line-height:1.4;
-}
-.year-images{
-	display:grid;
-	grid-template-columns:repeat(3, 1fr);
-	gap:15px;
-}
-.image-placeholder{
-	background:#e9eae4;
-	aspect-ratio: 4 / 3;
-	position:relative;
-	overflow:hidden;
-	border:1px solid #dedfd9;
-	display:flex;
-	align-items:center;
-	justify-content:center;
-	transition:transform 0.3s;
-}
-.image-placeholder:hover{
-	transform:scale(1.02);
-	z-index:2;
-}
-.placeholder-inner{
-	display:flex;
-	flex-direction:column;
-	align-items:center;
-	gap:10px;
-	color:#a1a5a0;
-}
-.placeholder-inner .icon{
-	font-size:30px;
-	line-height:1;
-	font-weight:300;
-}
-.placeholder-inner .text{
-	font-size:11px;
-	text-transform:uppercase;
-	letter-spacing:2px;
-}
-.inner-cta{
-	padding:65px 0;
-	background:#e9eae4;
-}
-.inner-cta-row{
-	display:flex;
-	align-items:flex-end;
-	justify-content:space-between;
-	gap:30px;
-}
-.inner-cta-row>div>span{
-	font-size:12px;
-	font-weight:700;
-	letter-spacing:.13em;
-	color:#777a73;
-}
-.inner-cta h2{
-	margin:22px 0 0;
-	font-size:clamp(38px,5vw,60px);
-	font-weight:500;
-	letter-spacing:-.055em;
-}
-.inner-button{
-	min-height:54px;
-	padding:0 24px;
-	display:inline-flex;
-	align-items:center;
-	gap:30px;
-	background:#292c28;
-	color:#fff;
-	font-size:15px;
-	font-weight:700;
-	text-decoration:none;
-	transition:background .2s;
-}
-.inner-button span{
-	color:#ed3434;
-	font-size:20px;
-}
-.inner-button:hover{
-	background:#444740;
-}
+.fixx{margin-top:-20px;}
+img{height:150px;border-radius:50%;object-fit:cover;display:block;max-width:100%;}
+.inner-page{background:#f7f7f4;color:#252724;min-height:100vh;}
+.inner-hero{background:#252c2e;color:#fff;padding:88px 0 36px;}
+.page-kicker{font-size:13px;letter-spacing:.14em;color:#c5c8c0;font-weight:700;}
+.inner-hero h1{margin:34px 0 18px;font-size:clamp(48px,6vw,76px);font-weight:500;letter-spacing:-.06em;line-height:1.05;}
+.inner-hero h1 span{color:#ed3434;}
+.inner-hero p{max-width:570px;color:#d1d3cd;font-size:18px;line-height:1.8;}
+.page-breadcrumb{margin-top:65px;padding-top:18px;border-top:1px solid rgba(255,255,255,.2);font-size:13px;color:#b8bbb3;}
+.inner-section{padding:65px 0 80px;}
+.pageofheading{color:rgb(199,9,9);}
+.page-heading{display:flex;align-items:center;justify-content:space-between;padding-bottom:20px;border-bottom:1px solid #a81717;color:#74776e;font-size:12px;font-weight:700;letter-spacing:.12em;}
+.page-heading h2{font-size:24px;font-weight:500;letter-spacing:-.03em;margin:0;}
+.service-list{margin-top:25px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;border-top:none;}
+.service-card{display:grid;grid-template-columns:150px minmax(0,1fr);gap:25px;align-items:start;padding:29px 8px;border-bottom:1px solid #dedfd9;transition:background .3s;}
+.service-card:hover{background:#efefeb;}
+.service-content h3{font-size:25px;font-weight:500;letter-spacing:-.04em;margin:0 0 10px;line-height:1.3;}
+.service-content p{max-width:760px;margin:0;color:#777a73;font-size:15px;line-height:1.8;}
 @media(max-width:1000px){
-	.year-content{
-		grid-template-columns:1fr;
-		gap:30px;
-	}
-	.year-images{
-		grid-template-columns:repeat(2, 1fr);
-	}
+    .container{width:calc(100% - 48px);}
+    .service-list{grid-template-columns:1fr;gap:0;}
+    .service-card{grid-template-columns:130px minmax(0,1fr);gap:20px;}
+    img{height:130px;}
 }
 @media(max-width:760px){
-	.inner-hero{
-		padding-top:65px;
-	}
-	.inner-hero h1{
-		font-size:48px;
-	}
-	.inner-hero p{
-		font-size:16px;
-	}
-	.inner-section{
-		padding:48px 0 55px;
-	}
-	.year-images{
-		grid-template-columns:1fr;
-	}
-	.inner-cta{
-		padding:45px 0;
-	}
-	.inner-cta-row{
-		align-items:flex-start;
-		flex-direction:column;
-	}
+    .container{width:calc(100% - 40px);}
+    .inner-hero{padding-top:65px;}
+    .inner-hero h1{font-size:48px;}
+    .inner-hero p{font-size:16px;}
+    .page-breadcrumb{margin-top:40px;}
+    .inner-section{padding:48px 0 55px;}
+    .page-heading{font-size:11px;gap:12px;}
+    .page-heading h2{font-size:20px;}
+    .fixx{margin-top:-8px;}
+    .service-list{gap:0;margin-top:18px;}
+    .service-card{grid-template-columns:90px minmax(0,1fr);gap:14px;padding:20px 4px;}
+    img{height:90px;}
+    .service-content h3{font-size:19px;margin-bottom:8px;}
+    .service-content p{font-size:14px;line-height:1.7;}
 }
 @media(max-width:420px){
-	.inner-hero h1{
-		font-size:41px;
-	}
-	.inner-hero p{
-		font-size:15px;
-	}
-	.year-header h2{
-		font-size:28px;
-	}
+    .container{width:calc(100% - 32px);}
+    .inner-hero h1{font-size:41px;}
+    .inner-hero p{font-size:15px;}
+    .page-heading{font-size:10px;}
+    .page-heading h2{font-size:18px;}
+    .service-card{grid-template-columns:1fr;gap:12px;}
+    img{height:auto;width:100%;border-radius:12px;aspect-ratio:16 / 9;}
+    .service-content h3{font-size:18px;}
 }
 </style>

@@ -30,4 +30,13 @@ a{
     color:#fff;
     text-decoration:none;
 }
+@media(max-width:760px){
+	h1{font-size:80px;}
+	p{font-size:16px;}
+	a{padding:11px 20px;font-size:14px;}
+}
+@media(max-width:420px){
+	h1{font-size:60px;}
+	p{font-size:14px;}
+}
 </style>

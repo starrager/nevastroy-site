@@ -945,7 +945,7 @@ a:focus-visible{
         min-height:52px;
     }
     .cookie-banner{
-        bottom:12px;
+        bottom:20px;
         width:calc(100% - 24px);
         padding:14px;
         gap:10px;

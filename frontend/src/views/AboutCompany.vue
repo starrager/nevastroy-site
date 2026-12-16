@@ -540,4 +540,54 @@ import Footer from '../components/Footer.vue'
 		font-size:12px;
 	}
 }
+@media(max-width:1000px){
+	.container{width:calc(100% - 48px);}
+	.about-centered{padding:45px 0;}
+	.about-stats{grid-template-columns:repeat(3,1fr);}
+	.principle-grid{grid-template-columns:repeat(2,1fr);}
+	.principle-card:last-child{grid-column:1 / -1;}
+	.certificate-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+	.object-card{grid-template-columns:45px minmax(0,1fr) 130px;}
+}
+@media(max-width:760px){
+	.container{width:calc(100% - 40px);}
+	.inner-hero{padding-top:65px;}
+	.inner-hero h1{font-size:48px;}
+	.inner-hero p{font-size:16px;}
+	.page-breadcrumb{margin-top:40px;}
+	.inner-section{padding:48px 0 55px;}
+	.page-heading{font-size:11px;gap:12px;}
+	.about-centered{padding:35px 0;}
+	.about-title{font-size:clamp(30px,7vw,42px);margin-bottom:26px;}
+	.about-copy p{font-size:14px;line-height:1.8;margin-bottom:16px;}
+	.about-stats{grid-template-columns:1fr;}
+	.about-stat{padding:20px 0;border-right:0;border-bottom:1px solid #dedfd9;}
+	.about-stat:last-child{border-bottom:0;}
+	.about-stat strong{font-size:34px;}
+	.principle-grid{grid-template-columns:1fr;gap:14px;}
+	.principle-card{padding:24px 20px;}
+	.principle-card h3{margin-top:18px;font-size:22px;}
+	.principle-card p{font-size:14px;}
+	.inner-cta{padding:45px 0;}
+	.inner-cta-row{align-items:flex-start;flex-direction:column;gap:24px;}
+	.object-card{grid-template-columns:30px minmax(0,1fr);gap:13px;padding:23px 4px;}
+	.object-type{grid-column:2;justify-self:start;}
+	.object-content h2{font-size:21px;}
+	.object-content p{font-size:14px;}
+	.certificate-grid{grid-template-columns:1fr 1fr;gap:15px;}
+	.certificate-preview{height:245px;}
+	.certificate-sheet{width:75%;height:75%;}
+	.certificate-info h2{font-size:17px;}
+}
+@media(max-width:420px){
+	.container{width:calc(100% - 32px);}
+	.inner-hero h1{font-size:41px;}
+	.inner-hero p{font-size:15px;}
+	.page-heading{font-size:10px;}
+	.about-title{font-size:30px;}
+	.about-stat strong{font-size:30px;}
+	.certificate-grid{grid-template-columns:1fr;}
+	.certificate-preview{height:300px;}
+	.principle-card{padding:20px 16px;}
+}
 </style>

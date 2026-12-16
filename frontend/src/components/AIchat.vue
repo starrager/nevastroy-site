@@ -193,12 +193,12 @@ onMounted(()=>{
     height:18px;
     cursor:pointer;
     opacity:0.5;
-    transition:opacity 0.2s, transform 0.2s;
+    transition:opacity 0.2s,transform 0.2s;
     display:inline-block;
     vertical-align:middle;
     margin-top:8px;
     margin-right:5px;
-    filter:brightness(0.2); 
+    filter:brightness(0.2);
 }
 .copy-btn:hover{
     opacity:1;
@@ -251,8 +251,8 @@ onMounted(()=>{
 .online-dot{
     width:8px;
     height:8px;
-    background:rgb(7, 175, 7);
-    border-radius:50%
+    background:rgb(7,175,7);
+    border-radius:50%;
 }
 .chat-action-btn{
     display:inline-flex;
@@ -277,8 +277,8 @@ onMounted(()=>{
 }
 .ai-chat-wrapper{
     position:fixed;
-    bottom:30px;
-    right:30px;
+    bottom:84px;
+    right:16px;
     z-index:9999;
 }
 .chat-toggle{
@@ -394,5 +394,76 @@ onMounted(()=>{
 .chat-input-area button:disabled{
     background:#ccc;
     cursor:not-allowed;
+}
+@media (max-width:760px){
+    .ai-chat-wrapper{
+        bottom:16px;
+        right:16px;
+    }
+    .chat-toggle{
+        width:54px;
+        height:54px;
+        font-size:24px;
+    }
+    .chat-window{
+        position:fixed;
+        left:12px;
+        right:12px;
+        bottom:80px;
+        width:auto;
+        height:calc(100dvh - 110px);
+        max-height:560px;
+        margin-bottom:0;
+        border-radius:14px;
+    }
+    .resize-handle{
+        display:none;
+    }
+    .chat-header{
+        padding:12px 14px;
+        font-size:14px;
+    }
+    .chat-messages{
+        padding:12px;
+    }
+    .message{
+        font-size:13.5px;
+        max-width:88%;
+    }
+    .quick-questions{
+        padding:10px 12px;
+    }
+    .quick-questions button{
+        font-size:11.5px;
+        padding:7px 11px;
+    }
+    .chat-input-area{
+        padding:8px;
+    }
+    .chat-input-area input{
+        padding:9px 10px;
+        font-size:14px;
+    }
+    .chat-input-area button{
+        padding:0 13px;
+        margin-left:8px;
+    }
+}
+@media (max-width:420px){
+    .chat-window{
+        left:8px;
+        right:8px;
+        bottom:72px;
+        height:calc(100dvh - 96px);
+    }
+    .chat-toggle{
+        width:50px;
+        height:50px;
+        font-size:22px;
+    }
+    .ai-chat-wrapper{
+        bottom:12px;
+        right:12px;
+    }
 }
 </style>

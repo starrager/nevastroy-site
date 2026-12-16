@@ -192,38 +192,29 @@ import Footer from '../components/Footer.vue'
     font-size:13px;
     color:#777a73;
 }
+@media(max-width:1000px){
+    .container{width:calc(100% - 48px);}
+    .policy-content{margin-top:30px;}
+}
 @media(max-width:760px){
-    .container{
-        width:calc(100% - 40px);
-    }
-    .inner-hero{
-        padding-top:65px;
-    }
-    .inner-hero h1{
-        font-size:48px;
-    }
-    .inner-hero p{
-        font-size:16px;
-    }
-    .inner-section{
-        padding:48px 0 55px;
-    }
-    .policy-content h2{
-        font-size:20px;
-    }
+    .container{width:calc(100% - 40px);}
+    .inner-hero{padding-top:65px;}
+    .inner-hero h1{font-size:48px;}
+    .inner-hero p{font-size:16px;}
+    .page-breadcrumb{margin-top:40px;}
+    .inner-section{padding:48px 0 55px;}
+    .page-heading{font-size:11px;gap:12px;}
+    .policy-content{margin-top:26px;}
+    .policy-content h2{font-size:20px;margin-top:28px;}
+    .policy-content p,.policy-content li{font-size:14px;line-height:1.75;}
+    .updated{margin-bottom:22px;font-size:12px;}
 }
 @media(max-width:420px){
-    .container{
-        width:calc(100% - 32px);
-    }
-    .inner-hero h1{
-        font-size:41px;
-    }
-    .inner-hero p{
-        font-size:15px;
-    }
-    .page-heading{
-        font-size:10px;
-    }
+    .container{width:calc(100% - 32px);}
+    .inner-hero h1{font-size:41px;}
+    .inner-hero p{font-size:15px;}
+    .page-heading{font-size:10px;}
+    .policy-content h2{font-size:18px;}
+    .policy-content p,.policy-content li{font-size:13.5px;}
 }
 </style>
