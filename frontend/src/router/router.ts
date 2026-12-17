@@ -67,6 +67,18 @@ const router=createRouter({
     ]
 })
 
+const meta:Record<string,{title:string;description:string}>={
+    '/':{title:'НЕВАСТРОЙ — строительство в Казани',description:'...'},
+    '/aboutus':{title:'О компании — НЕВАСТРОЙ', description: '...'},
+    '/ourservices':{title:'Услуги — НЕВАСТРОЙ', description: '...'},
+    '/ourobjects':{title:'Наши объекты — НЕВАСТРОЙ', description: '...'},
+    '/ourcertificates':{title:'Сертификаты — НЕВАСТРОЙ', description: '...'},
+    '/technic':{title:'Наша техника — НЕВАСТРОЙ', description: '...'},
+    '/gallery':{title:'Галерея — НЕВАСТРОЙ', description: '...'},
+    '/contacts':{title:'Контакты — НЕВАСТРОЙ', description: '...'},
+    '/privacy':{title:'Политика конфиденциальности — НЕВАСТРОЙ',description: '...'},
+  }
+
 router.beforeEach((to,_from)=>{
     const token=localStorage.getItem('token')
 
@@ -74,6 +86,12 @@ router.beforeEach((to,_from)=>{
 })
 
 router.afterEach((to,from)=>{
+    const m=meta[to.path]
+    if(m){
+        document.title=m.title
+        const tag=document.querySelector('meta[name="description"]')
+        if(tag)tag.setAttribute('content',m.description)
+    }
     setTimeout(()=>{
         const w=window as any;
         if(w.ym&&typeof w.ym==='function'){

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /adminpanel
+Disallow: /login
+
+Sitemap: https://nevastroy-site.vercel.app/sitemap.xml
