@@ -1,0 +1,12 @@
+services:
+  backend:
+    build: ./backend
+    container_name: nevastroy-backend
+    ports:
+      - "5178:5178"
+    env_file:
+      - ./backend/.env
+    environment:
+      - NODE_ENV=production
+    volumes:
+      - ./backend/logs:/app/logs
